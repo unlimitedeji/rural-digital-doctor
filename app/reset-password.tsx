@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,34 +11,58 @@ import { colors, radius } from '@/lib/theme';
 // The password reset email opens the app here. The link carries a one-time code (PKCE) that only works
 // on the phone that asked for the reset, so a link sent by someone else cannot sign this phone in.
 export default function ResetPassword() {
+  // The code can arrive as a route parameter (expo-router reads the link) or only in the raw link.
+  const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
   const url = Linking.useURL();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const [tried, setTried] = useState(false);
 
   useEffect(() => {
-    if (!url || ready) return;
-    let code: string | null = null;
-    try {
-      code = new URL(url).searchParams.get('code');
-    } catch {
-      code = null;
-    }
-    if (!code) {
-      setNotice({ text: 'This reset link is not valid. Ask for a new one.', error: true });
-      return;
-    }
-    supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
+    if (ready || tried) return;
+    let alive = true;
+    (async () => {
+      const raw = url ?? (await Linking.getInitialURL());
+      const fromLink = readLink(raw);
+      const code = (typeof params.code === 'string' && params.code) || fromLink.code;
+      const linkError = (typeof params.error_description === 'string' && params.error_description) || fromLink.error;
+      if (!code) {
+        // Give the link a moment to arrive before saying it is broken.
+        if (!raw && !linkError) return;
+        if (!alive) return;
+        setTried(true);
+        setNotice({
+          text: linkError ? 'This reset link has expired. Ask for a new one.' : 'This reset link is not valid. Ask for a new one.',
+          error: true,
+        });
+        return;
+      }
+      setTried(true);
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!alive) return;
       if (error) {
         setNotice({
           text: 'This link has expired, or was opened on a different phone. Ask for a new one on this phone.',
           error: true,
         });
       } else setReady(true);
-    });
-  }, [url, ready]);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [url, params.code, params.error_description, ready, tried]);
+
+  // If nothing has arrived after a few seconds, say so instead of showing a blank screen.
+  useEffect(() => {
+    if (ready) return;
+    const t = setTimeout(() => {
+      setNotice((n) => n ?? { text: 'Open the newest reset email on this phone and tap its link again.', error: true });
+    }, 6000);
+    return () => clearTimeout(t);
+  }, [ready]);
 
   async function save() {
     if (password.length < 8) {
@@ -67,6 +91,21 @@ export default function ResetPassword() {
       {!ready ? <Button label="Back to sign in" variant="outline" onPress={() => router.replace('/sign-in')} /> : null}
     </SafeAreaView>
   );
+}
+
+/** Reads the one-time code (in the query) or an error (in the query or after '#') from a link. */
+function readLink(raw: string | null): { code: string | null; error: string | null } {
+  if (!raw) return { code: null, error: null };
+  try {
+    const u = new URL(raw);
+    const hash = new URLSearchParams(u.hash.replace(/^#/, ''));
+    return {
+      code: u.searchParams.get('code'),
+      error: u.searchParams.get('error_description') ?? hash.get('error_description'),
+    };
+  } catch {
+    return { code: null, error: null };
+  }
 }
 
 const styles = StyleSheet.create({
