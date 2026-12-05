@@ -1,223 +1,146 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import {
-  ChannelProfileType,
-  ClientRoleType,
-  ConnectionStateType,
-  createAgoraRtcEngine,
-  QualityType,
-  RtcSurfaceView,
-  StreamFallbackOptions,
-  type IRtcEngine,
-  type IRtcEngineEventHandler,
-} from 'react-native-agora';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui';
-import { getCallPass, type CallPass } from '@/lib/call';
-import { supabase } from '@/lib/supabase';
+import { openAppSettings } from '@/calls/permissions';
+import { useCall } from '@/calls/useCall';
+import { useCallChat } from '@/calls/useCallChat';
+import { CallControls } from '@/components/call/CallControls';
+import { CallNotice } from '@/components/call/CallNotice';
+import { ChatPanel } from '@/components/call/ChatPanel';
+import { VideoTile } from '@/components/call/VideoTile';
+import { Button, Loading } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
 
-type Phase = 'preparing' | 'waiting' | 'connected' | 'reconnecting' | 'ended' | 'error';
-
 /**
- * A private video or audio call for one paid visit. Only the visit's patient and doctor can join:
- * the server checks that before giving out the call pass. Nothing is recorded.
+ * A private call for one paid visit: a lobby to check camera and microphone, then the call itself.
+ * Logic lives in useCall (state) and CallEngine (Agora); this screen only lays things out.
  */
 export default function CallScreen() {
   useKeepAwake();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const engine = useRef<IRtcEngine | null>(null);
-  const handler = useRef<IRtcEngineEventHandler | null>(null);
-  const [pass, setPass] = useState<CallPass | null>(null);
-  const [phase, setPhase] = useState<Phase>('preparing');
-  const [message, setMessage] = useState<string | null>(null);
-  const [otherHere, setOtherHere] = useState(false);
-  const [otherVideoOff, setOtherVideoOff] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [cameraOff, setCameraOff] = useState(false);
-  const [speaker, setSpeaker] = useState(true);
-  const [weak, setWeak] = useState(false);
-  const [seconds, setSeconds] = useState(0);
+  const { session } = useAuth();
+  const call = useCall(String(id));
+  const [chatOpen, setChatOpen] = useState(false);
+  const chat = useCallChat(String(id), session?.user.id, chatOpen);
+  const { visit, phase, actions } = call;
+  const video = visit?.mode === 'video';
 
-  const video = pass?.mode === 'video';
-  const otherName = pass?.role === 'patient' ? 'the doctor' : 'the patient';
-
-  const leave = useCallback(() => {
-    const e = engine.current;
-    engine.current = null;
-    if (e) {
-      try {
-        e.leaveChannel();
-        if (handler.current) e.unregisterEventHandler(handler.current);
-        e.release();
-      } catch {
-        // The call is over either way.
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (Platform.OS === 'android') {
-        const wanted = [PermissionsAndroid.PERMISSIONS.RECORD_AUDIO, PermissionsAndroid.PERMISSIONS.CAMERA];
-        const got = await PermissionsAndroid.requestMultiple(wanted);
-        if (got[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] !== PermissionsAndroid.RESULTS.GRANTED) {
-          setPhase('error');
-          setMessage('LanDu needs the microphone for calls. Allow it in your phone settings, then try again.');
-          return;
-        }
-      }
-      const { pass: p, error } = await getCallPass(String(id));
-      if (cancelled) return;
-      if (!p) {
-        setPhase('error');
-        setMessage(error ?? 'Could not start the call.');
-        return;
-      }
-      setPass(p);
-
-      const e = createAgoraRtcEngine();
-      engine.current = e;
-      e.initialize({ appId: p.appId, channelProfile: ChannelProfileType.ChannelProfileCommunication });
-      const h: IRtcEngineEventHandler = {
-        onJoinChannelSuccess: () => setPhase('waiting'),
-        onUserJoined: (_c, uid) => {
-          if (uid === p.otherUid) {
-            setOtherHere(true);
-            setPhase('connected');
-          }
-        },
-        onUserOffline: (_c, uid) => {
-          if (uid === p.otherUid) {
-            setOtherHere(false);
-            setPhase('waiting');
-          }
-        },
-        onUserMuteVideo: (_c, uid, off) => {
-          if (uid === p.otherUid) setOtherVideoOff(off);
-        },
-        onConnectionStateChanged: (_c, state) => {
-          if (state === ConnectionStateType.ConnectionStateReconnecting) setPhase('reconnecting');
-          if (state === ConnectionStateType.ConnectionStateConnected) setPhase((ph) => (ph === 'reconnecting' ? 'waiting' : ph));
-          if (state === ConnectionStateType.ConnectionStateFailed) {
-            setPhase('error');
-            setMessage('The call could not connect. Check your network and try again.');
-          }
-        },
-        onNetworkQuality: (_c, uid, tx, rx) => {
-          if (uid === 0) setWeak(Math.max(tx, rx) >= QualityType.QualityBad);
-        },
-        // Fetch a fresh pass before the old one runs out, so long visits are not cut off.
-        onTokenPrivilegeWillExpire: async () => {
-          const next = await getCallPass(String(id));
-          if (next.pass) engine.current?.renewToken(next.pass.token);
-        },
-      };
-      handler.current = h;
-      e.registerEventHandler(h);
-
-      if (p.mode === 'video') {
-        e.enableVideo();
-        // Modest quality suits rural networks; video drops to audio-only when the line is poor.
-        e.setVideoEncoderConfiguration({ dimensions: { width: 640, height: 360 }, frameRate: 15, bitrate: 0 });
-        e.enableDualStreamMode(true);
-        e.setRemoteSubscribeFallbackOption(StreamFallbackOptions.StreamFallbackOptionAudioOnly);
-        e.startPreview();
-      } else {
-        e.disableVideo();
-      }
-      e.setDefaultAudioRouteToSpeakerphone(p.mode === 'video');
-      setSpeaker(p.mode === 'video');
-      e.joinChannel(p.token, p.channel, p.uid, {
-        clientRoleType: ClientRoleType.ClientRoleBroadcaster,
-        publishMicrophoneTrack: true,
-        publishCameraTrack: p.mode === 'video',
-        autoSubscribeAudio: true,
-        autoSubscribeVideo: p.mode === 'video',
-      });
-
-      // The doctor joining starts the visit, so notes and prescriptions can be written.
-      if (p.role === 'doctor') {
-        await supabase.rpc('doctor_update_visit', { p_appointment: String(id), p_status: 'in_progress' });
-      }
-    })();
-    return () => {
-      cancelled = true;
-      leave();
-    };
-  }, [id, leave]);
-
-  // Call length, counted while both people are in.
-  useEffect(() => {
-    if (phase !== 'connected') return;
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [phase]);
-
-  function hangUp() {
-    leave();
-    setPhase('ended');
-    if (pass?.role === 'doctor') router.replace({ pathname: '/doctor/visit/[id]', params: { id: String(id) } });
-    else router.back();
-  }
-
-  function toggleMute() {
-    engine.current?.muteLocalAudioStream(!muted);
-    setMuted(!muted);
-  }
-  function toggleCamera() {
-    engine.current?.muteLocalVideoStream(!cameraOff);
-    engine.current?.enableLocalVideo(cameraOff);
-    setCameraOff(!cameraOff);
-  }
-  function toggleSpeaker() {
-    engine.current?.setEnableSpeakerphone(!speaker);
-    setSpeaker(!speaker);
+  function exit() {
+    actions.leave();
+    if (visit?.role === 'doctor') router.replace({ pathname: '/doctor/visit/[id]', params: { id: String(id) } });
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
   }
 
   if (phase === 'error') {
     return (
-      <SafeAreaView style={styles.dark}>
-        <View style={styles.center}>
-          <Ionicons name="call-outline" size={48} color="#FFFFFF" />
-          <Text style={styles.big}>Can't join the call</Text>
-          <Text style={styles.note}>{message}</Text>
-          <Button label="Back" onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
-        </View>
-      </SafeAreaView>
+      <Dark>
+        <CallNotice icon="call-outline" title="Can't join the call" body={call.message ?? 'Please try again.'} primary={{ label: 'Back', onPress: exit }} />
+      </Dark>
     );
   }
 
+  if (phase === 'loading' || !visit) return <Loading />;
+
+  if (phase === 'blocked' && call.blocked) {
+    const what = call.blocked.mic && call.blocked.camera ? 'microphone and camera' : call.blocked.mic ? 'microphone' : 'camera';
+    return (
+      <Dark>
+        <CallNotice
+          icon={call.blocked.mic ? 'mic-off' : 'videocam-off'}
+          title={`LanDu needs your ${what}`}
+          body={
+            call.blocked.forever
+              ? `Your phone is set to block LanDu's ${what}. Open Settings → Permissions, allow it, then come back and tap Try again.`
+              : `Without the ${what}, ${visit.otherName} can't ${call.blocked.mic ? 'hear' : 'see'} you. Tap Try again and choose Allow.`
+          }
+          primary={call.blocked.forever ? { label: 'Open Settings', onPress: openAppSettings } : { label: 'Try again', onPress: actions.prepare }}
+          secondary={call.blocked.forever ? { label: 'Try again', onPress: actions.prepare } : { label: 'Back', onPress: exit }}
+        />
+      </Dark>
+    );
+  }
+
+  if (phase === 'lost') {
+    return (
+      <Dark>
+        <CallNotice
+          icon="cloud-offline"
+          title="The call dropped"
+          body={call.message ?? 'Check your network, then rejoin.'}
+          primary={{ label: 'Rejoin', onPress: actions.rejoin }}
+          secondary={{ label: 'Leave', onPress: exit }}
+        />
+      </Dark>
+    );
+  }
+
+  // Lobby: check yourself before joining.
+  if (phase === 'lobby' || phase === 'joining') {
+    return (
+      <Dark>
+        <View style={styles.lobby}>
+          <Text style={styles.lobbyTitle}>
+            {video ? 'Video visit' : 'Audio visit'} with {visit.otherName}
+          </Text>
+          <Text style={styles.lobbyMeta}>Joining as {visit.myName} · private · not recorded</Text>
+          <VideoTile
+            uid={0}
+            showVideo={video && call.cameraOn}
+            name={visit.myName}
+            caption={video ? 'Camera is off' : 'Audio only'}
+            style={styles.preview}
+          />
+          <View style={styles.lobbyToggles}>
+            <Toggle on={call.micOn} icon={call.micOn ? 'mic' : 'mic-off'} label={call.micOn ? 'Mic on' : 'Mic off'} onPress={actions.toggleMic} />
+            {video ? (
+              <Toggle
+                on={call.cameraOn}
+                icon={call.cameraOn ? 'videocam' : 'videocam-off'}
+                label={call.cameraOn ? 'Camera on' : 'Camera off'}
+                onPress={actions.toggleCamera}
+              />
+            ) : null}
+          </View>
+          <Button
+            label={phase === 'joining' ? 'Joining…' : 'Join now'}
+            busy={phase === 'joining'}
+            onPress={actions.join}
+            style={{ alignSelf: 'stretch' }}
+          />
+          <Pressable accessibilityRole="button" onPress={exit} style={{ padding: 10 }}>
+            <Text style={styles.cancel}>Not now</Text>
+          </Pressable>
+        </View>
+      </Dark>
+    );
+  }
+
+  const mins = String(Math.floor(call.seconds / 60)).padStart(2, '0');
+  const secs = String(call.seconds % 60).padStart(2, '0');
   const status =
-    phase === 'preparing'
-      ? 'Connecting…'
-      : phase === 'reconnecting'
-        ? 'Reconnecting…'
-        : phase === 'waiting'
-          ? `Waiting for ${otherName} to join`
-          : `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    phase === 'reconnecting'
+      ? 'Reconnecting…'
+      : phase === 'waiting'
+        ? (call.otherLeftNote ?? `Waiting for ${visit.otherName} to join`)
+        : `${mins}:${secs}`;
 
   return (
     <View style={styles.dark}>
-      {video && otherHere && !otherVideoOff && pass ? (
-        <RtcSurfaceView style={StyleSheet.absoluteFill} canvas={{ uid: pass.otherUid }} />
-      ) : (
-        <View style={styles.center}>
-          <View style={styles.avatar}>
-            <Ionicons name={pass?.role === 'patient' ? 'medkit' : 'person'} size={48} color="#FFFFFF" />
-          </View>
-          <Text style={styles.big}>{pass?.role === 'patient' ? 'Your doctor' : 'Your patient'}</Text>
-          <Text style={styles.note}>{video && otherHere && otherVideoOff ? 'Camera is off' : status}</Text>
-        </View>
-      )}
-
-      {video && !cameraOff ? (
-        <RtcSurfaceView style={styles.self} canvas={{ uid: 0 }} zOrderMediaOverlay />
+      <VideoTile
+        uid={call.otherUid}
+        showVideo={video && call.otherHere && !call.otherCameraOff}
+        name={visit.otherName}
+        caption={call.otherHere && call.otherCameraOff ? 'Camera is off' : status}
+        style={StyleSheet.absoluteFill}
+      />
+      {video && (call.cameraOn || call.sharing) ? (
+        <VideoTile uid={0} showVideo={call.cameraOn && !call.sharing} name={visit.myName} small style={styles.self} />
       ) : null}
 
       <SafeAreaView style={styles.overlay} pointerEvents="box-none">
@@ -226,58 +149,110 @@ export default function CallScreen() {
             <Ionicons name="lock-closed" size={12} color="#FFFFFF" />
             <Text style={styles.pillText}>Private · not recorded</Text>
           </View>
-          {phase === 'connected' ? <Text style={styles.timer}>{status}</Text> : null}
-        </View>
-        {weak ? (
-          <View style={styles.warn}>
-            <Text style={styles.warnText}>Weak connection. Video may pause; the sound keeps going.</Text>
-          </View>
-        ) : null}
-        <View style={styles.controls}>
-          <Control icon={muted ? 'mic-off' : 'mic'} label={muted ? 'Unmute' : 'Mute'} on={muted} onPress={toggleMute} />
-          {video ? (
-            <Control icon={cameraOff ? 'videocam-off' : 'videocam'} label="Camera" on={cameraOff} onPress={toggleCamera} />
+          {phase === 'connected' ? (
+            <View style={styles.pill}>
+              <Text style={styles.pillText}>{status}</Text>
+            </View>
           ) : null}
-          {video ? <Control icon="camera-reverse" label="Flip" onPress={() => engine.current?.switchCamera()} /> : null}
-          <Control icon={speaker ? 'volume-high' : 'volume-low'} label="Speaker" on={speaker} onPress={toggleSpeaker} />
-          <Pressable accessibilityRole="button" accessibilityLabel="End call" onPress={hangUp} style={styles.end}>
-            <Ionicons name="call" size={28} color="#FFFFFF" style={{ transform: [{ rotate: '135deg' }] }} />
-          </Pressable>
         </View>
+        <View style={{ gap: 8, alignItems: 'center' }}>
+          {phase === 'reconnecting' ? <Banner tone="warn" text="Reconnecting… stay on this screen." /> : null}
+          {call.weak && phase !== 'reconnecting' ? <Banner tone="warn" text="Weak connection. Video may pause; sound keeps going." /> : null}
+          {call.sharing ? <Banner tone="info" text={`You are sharing your screen with ${visit.otherName}.`} /> : null}
+          {!call.micOn ? <Banner tone="info" text="You are muted." /> : null}
+          {call.message && phase !== 'waiting' ? <Banner tone="warn" text={call.message} /> : null}
+        </View>
+        <CallControls
+          video={video}
+          micOn={call.micOn}
+          cameraOn={call.cameraOn}
+          speakerOn={call.speakerOn}
+          sharing={call.sharing}
+          canShare={call.canShare}
+          unread={chat.unread}
+          onMic={actions.toggleMic}
+          onCamera={actions.toggleCamera}
+          onFlip={actions.switchCamera}
+          onSpeaker={actions.toggleSpeaker}
+          onShare={actions.toggleShare}
+          onChat={() => setChatOpen(true)}
+          onLeave={exit}
+        />
       </SafeAreaView>
+
+      {chatOpen ? (
+        <ChatPanel
+          messages={chat.messages}
+          myId={session?.user.id}
+          otherName={visit.otherName}
+          error={chat.error}
+          onSend={chat.send}
+          onClose={() => setChatOpen(false)}
+        />
+      ) : null}
     </View>
   );
 }
 
-function Control({ icon, label, on, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; on?: boolean; onPress: () => void }) {
+function Dark({ children }: { children: ReactNode }) {
+  return <SafeAreaView style={styles.dark}>{children}</SafeAreaView>;
+}
+
+function Toggle({ on, icon, label, onPress }: { on: boolean; icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on }} onPress={onPress} style={styles.controlWrap}>
-      <View style={[styles.control, on && styles.controlOn]}>
-        <Ionicons name={icon} size={24} color={on ? colors.ink : '#FFFFFF'} />
-      </View>
-      <Text style={styles.controlLabel}>{label}</Text>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.toggle, !on && styles.toggleOff]}
+    >
+      <Ionicons name={icon} size={20} color={on ? '#FFFFFF' : colors.ink} />
+      <Text style={[styles.toggleText, !on && { color: colors.ink }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+function Banner({ tone, text }: { tone: 'warn' | 'info'; text: string }) {
+  return (
+    <View style={[styles.banner, tone === 'warn' ? { backgroundColor: colors.amberTint } : { backgroundColor: 'rgba(0,0,0,0.55)' }]}>
+      <Text style={[styles.bannerText, { color: tone === 'warn' ? colors.amberText : '#FFFFFF' }]}>{text}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   dark: { flex: 1, backgroundColor: '#0B1F22' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },
-  avatar: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  big: { fontSize: 24, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
-  note: { fontSize: 16, color: '#C9D6D4', textAlign: 'center', lineHeight: 23, marginBottom: 8 },
-  self: { position: 'absolute', top: 96, right: 16, width: 108, height: 160, borderRadius: 14, overflow: 'hidden' },
+  lobby: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
+  lobbyTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', textAlign: 'center' },
+  lobbyMeta: { color: '#C9D6D4', fontSize: 14, textAlign: 'center' },
+  preview: { width: '100%', aspectRatio: 3 / 4, maxHeight: 380, borderRadius: 20 },
+  lobbyToggles: { flexDirection: 'row', gap: 10 },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 22,
+  },
+  toggleOff: { backgroundColor: '#FFFFFF' },
+  toggleText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  cancel: { color: '#C9D6D4', fontSize: 15 },
+  self: { position: 'absolute', top: 100, right: 16, width: 104, height: 150, borderRadius: 14 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
   pillText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
-  timer: { color: '#FFFFFF', fontSize: 16, fontWeight: '700', backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  warn: { alignSelf: 'center', backgroundColor: colors.amberTint, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, marginHorizontal: 20 },
-  warnText: { color: colors.amberText, fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 14, paddingBottom: 24, paddingHorizontal: 12 },
-  controlWrap: { alignItems: 'center', gap: 6, width: 60 },
-  control: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  controlOn: { backgroundColor: '#FFFFFF' },
-  controlLabel: { color: '#FFFFFF', fontSize: 12 },
-  end: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
+  banner: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, marginHorizontal: 20 },
+  bannerText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
 });

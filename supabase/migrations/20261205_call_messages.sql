@@ -1,0 +1,3 @@
+-- In-call chat (applied as migration call_messages). Only the visit's patient and doctor can read
+-- or send; sending only while the visit is confirmed or in progress. Realtime applies the same rules.
+-- See the applied migration in Supabase for the full statement list.
