@@ -22,7 +22,8 @@
         {
           "faceIDPermission": "LanDu uses Face ID to keep your health records private."
         }
-      ]
+      ],
+      "./plugins/withSlimAndroid"
     ],
     "android": {
       "package": "com.ruraldigitaldoctor.app",
