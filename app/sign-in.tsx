@@ -8,7 +8,7 @@ import { Button } from '@/components/ui';
 import { googleSignInAvailable, signInWithGoogle } from '@/lib/google';
 import { authMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 export default function SignIn() {
   const [creating, setCreating] = useState(false);
@@ -173,8 +173,8 @@ export const JOIN_FLAG = 'rdd.joinAfterSignup';
 
 const styles = StyleSheet.create({
   providerCard: { marginTop: 24, backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 8 },
-  providerTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
-  providerText: { fontSize: 14, lineHeight: 20, color: colors.muted },
+  providerTitle: { fontSize: 16, fontFamily: fonts.bold, color: colors.ink },
+  providerText: { fontSize: 14, lineHeight: 20, color: colors.muted, fontFamily: fonts.body },
   providerButton: {
     minHeight: 48,
     borderRadius: 14,
@@ -185,15 +185,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginTop: 4,
   },
-  providerButtonText: { fontSize: 15, fontWeight: '600', color: colors.brand },
+  providerButtonText: { fontSize: 15, fontFamily: fonts.semibold, color: colors.brand },
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 24, paddingTop: 48, gap: 8 },
-  brand: { fontSize: 14, fontWeight: '700', color: colors.brand },
-  title: { fontSize: 28, fontWeight: '700', color: colors.ink },
-  lead: { fontSize: 15, color: colors.muted, lineHeight: 22 },
+  brand: { fontSize: 14, fontFamily: fonts.bold, color: colors.brand },
+  title: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
+  lead: { fontSize: 15, color: colors.muted, lineHeight: 22, fontFamily: fonts.body },
   form: { marginTop: 24, gap: 16 },
   field: { gap: 6 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  label: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     height: 52,
     borderRadius: radius.sm,
@@ -202,9 +202,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: colors.ink,
-  },
-  notice: { fontSize: 14, lineHeight: 20 },
+    color: colors.ink, fontFamily: fonts.body },
+  notice: { fontSize: 14, lineHeight: 20, fontFamily: fonts.body },
   switch: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  switchText: { fontSize: 15, fontWeight: '600', color: colors.brand },
+  switchText: { fontSize: 15, fontFamily: fonts.semibold, color: colors.brand },
 });

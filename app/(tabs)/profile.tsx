@@ -1,17 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
 import { FingerprintRow } from '@/components/FingerprintRow';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, initials, naira, radius } from '@/lib/theme';
+import { colors, initials, naira, radius, fonts } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Me = { full_name: string; phone: string | null; identity_verified_at: string | null };
 
 export default function Profile() {
+  const { scrollY, onScroll } = useCollapsingTitle();
   const { session } = useAuth();
   const router = useRouter();
   const userId = session?.user.id;
@@ -46,7 +49,8 @@ export default function Profile() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <CompactBar title={name || 'Profile'} scrollY={scrollY} />
+      <Animated.ScrollView contentContainerStyle={styles.content} onScroll={onScroll} scrollEventThrottle={16}>
         <View style={styles.header}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials(name)}</Text>
@@ -106,7 +110,7 @@ export default function Profile() {
         <Pressable accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.logout}>
           <Text style={styles.logoutText}>Log out</Text>
         </Pressable>
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }
@@ -139,8 +143,8 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 16, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 30, fontWeight: '700', color: '#FFFFFF' },
-  name: { fontSize: 24, fontWeight: '700', color: colors.ink },
+  avatarText: { fontSize: 30, fontFamily: fonts.display, color: '#FFFFFF' },
+  name: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
   badge: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -153,7 +157,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   badgeOn: { backgroundColor: colors.brandTint, borderColor: colors.brandTint },
-  badgeText: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  badgeText: { fontSize: 13, fontFamily: fonts.semibold, color: colors.muted },
   verifyCard: {
     backgroundColor: colors.amberTint,
     borderRadius: radius.lg,
@@ -162,21 +166,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  verifyTitle: { fontSize: 16, fontWeight: '700', color: colors.amberText },
-  verifyText: { fontSize: 13, color: colors.amberText, lineHeight: 19 },
+  verifyTitle: { fontSize: 16, fontFamily: fonts.bold, color: colors.amberText },
+  verifyText: { fontSize: 13, color: colors.amberText, lineHeight: 19, fontFamily: fonts.body },
   walletCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  walletLabel: { fontSize: 15, color: colors.ink },
+  walletLabel: { fontSize: 15, color: colors.ink, fontFamily: fonts.body },
   eye: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  walletAmount: { flex: 1, textAlign: 'right', fontSize: 20, fontWeight: '700', color: colors.ink },
+  walletAmount: { flex: 1, textAlign: 'right', fontSize: 20, fontFamily: fonts.bold, color: colors.ink },
   quickRow: { flexDirection: 'row', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14 },
   quick: { flex: 1, alignItems: 'center', gap: 8, minHeight: 88 },
   quickIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
-  quickLabel: { fontSize: 13, fontWeight: '600', color: colors.ink, textAlign: 'center' },
+  quickLabel: { fontSize: 13, fontFamily: fonts.semibold, color: colors.ink, textAlign: 'center' },
   list: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 14 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14 },
   rowLine: { borderBottomWidth: 1, borderBottomColor: '#E8EEEC' },
   rowIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
-  rowLabel: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.ink },
+  rowLabel: { flex: 1, fontSize: 16, fontFamily: fonts.semibold, color: colors.ink },
   logout: {
     minHeight: 56,
     borderRadius: radius.lg,
@@ -186,5 +190,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoutText: { fontSize: 17, fontWeight: '700', color: colors.danger },
+  logoutText: { fontSize: 17, fontFamily: fonts.bold, color: colors.danger },
 });

@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { Button, Card, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 import { safeFileName, uploadFile } from '@/lib/upload';
 
 type Picked = { uri: string; name: string; mimeType: string };
@@ -142,8 +142,8 @@ export default function Verify() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
-  lead: { fontSize: 15, color: colors.muted, lineHeight: 22 },
-  label: { fontSize: 15, fontWeight: '600', color: colors.ink, marginTop: 4 },
+  lead: { fontSize: 15, color: colors.muted, lineHeight: 22, fontFamily: fonts.body },
+  label: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink, marginTop: 4 },
   input: {
     height: 52,
     borderRadius: radius.sm,
@@ -152,8 +152,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 15,
-    color: colors.ink,
-  },
+    color: colors.ink, fontFamily: fonts.body },
   drop: {
     minHeight: 96,
     borderRadius: radius.lg,
@@ -164,8 +163,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
   },
-  dropText: { fontSize: 15, fontWeight: '600', color: colors.brand, textAlign: 'center' },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  error: { fontSize: 14, color: colors.danger },
+  dropText: { fontSize: 15, fontFamily: fonts.semibold, color: colors.brand, textAlign: 'center' },
+  cardTitle: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, fontFamily: fonts.body },
 });

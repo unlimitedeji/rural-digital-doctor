@@ -6,7 +6,7 @@ import { Avatar, Button, Card, Chip, Loading, Message } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { safeMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
-import { colors, modeLabels, naira, type VisitMode } from '@/lib/theme';
+import { colors, modeLabels, naira, type VisitMode, fonts } from '@/lib/theme';
 
 type Doctor = {
   id: string;
@@ -217,15 +217,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
   doctor: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  name: { fontSize: 19, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  verified: { fontSize: 12, fontWeight: '600', color: colors.brand, marginTop: 2 },
-  heading: { fontSize: 14, fontWeight: '600', color: colors.ink, marginTop: 4 },
+  name: { fontSize: 19, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
+  verified: { fontSize: 12, fontFamily: fonts.semibold, color: colors.brand, marginTop: 2 },
+  heading: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink, marginTop: 4 },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 8 },
   third: { width: '33.333%', paddingHorizontal: 4 },
   quarter: { width: '25%', paddingHorizontal: 4 },
   fifth: { width: '20%', paddingHorizontal: 4 },
-  error: { fontSize: 14, color: colors.danger, lineHeight: 20 },
+  error: { fontSize: 14, color: colors.danger, lineHeight: 20, fontFamily: fonts.body },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -236,6 +236,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },
-  small: { fontSize: 12, color: colors.muted },
-  fee: { fontSize: 20, fontWeight: '700', color: colors.ink },
+  small: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  fee: { fontSize: 20, fontFamily: fonts.bold, color: colors.ink },
 });

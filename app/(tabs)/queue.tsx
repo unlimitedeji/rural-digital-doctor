@@ -6,7 +6,7 @@ import { FingerprintRow } from '@/components/FingerprintRow';
 import { Avatar, Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, formatWhen, modeLabels, radius, type VisitMode } from '@/lib/theme';
+import { colors, formatWhen, modeLabels, radius, type VisitMode, fonts } from '@/lib/theme';
 
 type QueueItem = {
   id: string;
@@ -129,10 +129,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   list: { padding: 20, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  brand: { fontSize: 13, fontWeight: '600', color: colors.brand },
-  title: { fontSize: 26, fontWeight: '700', color: colors.ink },
+  brand: { fontSize: 13, fontFamily: fonts.semibold, color: colors.brand },
+  title: { fontSize: 26, fontFamily: fonts.display, color: colors.ink },
   signOut: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  signOutText: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  signOutText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.muted },
   onlineCard: {
     backgroundColor: '#E3EAE8',
     borderRadius: radius.md,
@@ -142,10 +142,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   onlineCardOn: { backgroundColor: colors.brand },
-  onlineLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  onlineNote: { fontSize: 12, color: colors.muted },
-  section: { fontSize: 17, fontWeight: '600', color: colors.ink },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24 },
+  onlineLabel: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  onlineNote: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  section: { fontSize: 17, fontFamily: fonts.semibold, color: colors.ink },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24, fontFamily: fonts.body },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted },
-  status: { fontSize: 13, fontWeight: '700', color: colors.brand },
+  name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
+  status: { fontSize: 13, fontFamily: fonts.bold, color: colors.brand },
 });

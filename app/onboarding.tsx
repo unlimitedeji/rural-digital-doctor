@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { CONSENT_VERSION, LANGUAGES } from '@/lib/catalog';
 import { useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 /** Turns "25/12/1990" into "1990-12-25", or null if it is not a real past date. */
 function parseDate(text: string): string | null {
@@ -170,10 +170,10 @@ function Field({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 24, gap: 12 },
-  brand: { fontSize: 14, fontWeight: '700', color: colors.brand },
-  title: { fontSize: 28, fontWeight: '700', color: colors.ink },
-  lead: { fontSize: 15, color: colors.muted, lineHeight: 22, marginBottom: 4 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  brand: { fontSize: 14, fontFamily: fonts.bold, color: colors.brand },
+  title: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
+  lead: { fontSize: 15, color: colors.muted, lineHeight: 22, marginBottom: 4, fontFamily: fonts.body },
+  label: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     height: 52,
     borderRadius: radius.sm,
@@ -182,15 +182,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: colors.ink,
-  },
+    color: colors.ink, fontFamily: fonts.body },
   row: { flexDirection: 'row', gap: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   privacyCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 10, marginTop: 4 },
-  privacyTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  privacyText: { fontSize: 14, lineHeight: 21, color: colors.ink },
+  privacyTitle: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  privacyText: { fontSize: 14, lineHeight: 21, color: colors.ink, fontFamily: fonts.body },
   linkRow: { minHeight: 44, justifyContent: 'center' },
-  link: { fontSize: 14, fontWeight: '600', color: colors.brand },
+  link: { fontSize: 14, fontFamily: fonts.semibold, color: colors.brand },
   checkRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: 44 },
   box: {
     width: 26,
@@ -202,7 +201,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxOn: { backgroundColor: colors.brand },
-  tick: { color: '#FFFFFF', fontWeight: '700' },
-  checkText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink },
-  error: { fontSize: 14, color: colors.danger, lineHeight: 20 },
+  tick: { color: '#FFFFFF', fontFamily: fonts.bold },
+  checkText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, lineHeight: 20, fontFamily: fonts.body },
 });

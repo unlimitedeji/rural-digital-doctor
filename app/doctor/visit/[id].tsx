@@ -6,7 +6,7 @@ import { Button, Card, Chip, Loading, Message } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { callWindow, isCallVisit } from '@/lib/call';
 import { supabase } from '@/lib/supabase';
-import { colors, formatWhen, modeLabels, radius, type VisitMode } from '@/lib/theme';
+import { colors, formatWhen, modeLabels, radius, type VisitMode, fonts } from '@/lib/theme';
 import { formatVital, latestByKind, vitalInfo, type Vital } from '@/lib/vitals';
 
 type Visit = {
@@ -406,12 +406,12 @@ export default function DoctorVisit() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
-  name: { fontSize: 19, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  name: { fontSize: 19, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
   allergy: {
     alignSelf: 'flex-start',
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: '#FFFFFF',
     backgroundColor: colors.danger,
     paddingHorizontal: 10,
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
   },
-  heading: { fontSize: 14, fontWeight: '600', color: colors.ink, marginTop: 4 },
+  heading: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink, marginTop: 4 },
   recordRow: {
     minHeight: 52,
     backgroundColor: colors.card,
@@ -429,8 +429,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  recordTitle: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.ink },
-  link: { fontSize: 13, fontWeight: '600', color: colors.brand },
+  recordTitle: { flex: 1, fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
+  link: { fontSize: 13, fontFamily: fonts.semibold, color: colors.brand },
   row: { flexDirection: 'row', gap: 8 },
   input: {
     minHeight: 48,
@@ -440,11 +440,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 15,
-    color: colors.ink,
-  },
+    color: colors.ink, fontFamily: fonts.body },
   multiline: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },
   itemCard: { gap: 8 },
-  notice: { fontSize: 14, lineHeight: 20 },
+  notice: { fontSize: 14, lineHeight: 20, fontFamily: fonts.body },
   footer: {
     flexDirection: 'row',
     gap: 8,
@@ -455,9 +454,9 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
   },
   viewer: { flex: 1, backgroundColor: '#0A1F22', padding: 16, gap: 12 },
-  viewerTitle: { fontSize: 18, fontWeight: '600', color: '#FFFFFF' },
+  viewerTitle: { fontSize: 18, fontFamily: fonts.semibold, color: '#FFFFFF' },
   viewerImageBox: { flex: 1, borderRadius: radius.lg, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   viewerImage: { width: '100%', height: '100%' },
-  viewerNote: { fontSize: 14, color: '#B8CCCB', textAlign: 'center', padding: 24 },
+  viewerNote: { fontSize: 14, color: '#B8CCCB', textAlign: 'center', padding: 24, fontFamily: fonts.body },
   viewerInput: { backgroundColor: '#143A3F', borderColor: '#3C6368', color: '#FFFFFF' },
 });

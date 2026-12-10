@@ -6,7 +6,7 @@ import { FingerprintRow } from '@/components/FingerprintRow';
 import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Partner = { id: string; kind: 'pharmacy' | 'lab'; name: string };
 // Partners see only a contact snapshot the patient sent with the order, never the patient's health profile.
@@ -156,7 +156,7 @@ export default function Orders() {
               </View>
               {patient?.phone ? <Text style={styles.meta}>Phone: {patient.phone}</Text> : null}
               {item.kind === 'prescription' ? (
-                <Text style={[styles.meta, patient?.allergies ? { color: colors.danger, fontWeight: '700' } : null]}>
+                <Text style={[styles.meta, patient?.allergies ? { color: colors.danger, fontFamily: fonts.bold } : null]}>
                   Allergies: {patient?.allergies?.trim() || 'none recorded'}
                 </Text>
               ) : null}
@@ -203,17 +203,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   list: { padding: 20, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  brand: { fontSize: 13, fontWeight: '600', color: colors.brand },
-  title: { fontSize: 24, fontWeight: '700', color: colors.ink },
+  brand: { fontSize: 13, fontFamily: fonts.semibold, color: colors.brand },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
   signOut: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  signOutText: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  signOutText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.muted },
   row: { flexDirection: 'row', gap: 8 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  error: { fontSize: 14, color: colors.danger },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24 },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, fontFamily: fonts.body },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24, fontFamily: fonts.body },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 6 },
-  name: { fontSize: 16, fontWeight: '600', color: colors.ink, flex: 1 },
-  status: { fontSize: 12, fontWeight: '700', color: colors.brandDark, backgroundColor: colors.brandTint, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
-  line: { fontSize: 14, color: colors.ink, lineHeight: 20 },
+  name: { fontSize: 16, fontFamily: fonts.semibold, color: colors.ink, flex: 1 },
+  status: { fontSize: 12, fontFamily: fonts.bold, color: colors.brandDark, backgroundColor: colors.brandTint, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
+  line: { fontSize: 14, color: colors.ink, lineHeight: 20, fontFamily: fonts.body },
 });

@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 const FIELDS = [
   { key: 'allergies', label: 'Allergies', hint: 'Medicines or foods that cause a reaction, for example penicillin' },
@@ -83,8 +83,8 @@ export default function HealthRecord() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 16 },
-  lead: { fontSize: 15, color: colors.muted, lineHeight: 22 },
-  label: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  lead: { fontSize: 15, color: colors.muted, lineHeight: 22, fontFamily: fonts.body },
+  label: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     minHeight: 64,
     borderRadius: radius.sm,
@@ -94,8 +94,7 @@ const styles = StyleSheet.create({
     padding: 14,
     fontSize: 15,
     color: colors.ink,
-    textAlignVertical: 'top',
-  },
-  hint: { fontSize: 12, color: colors.muted },
-  error: { fontSize: 14, color: colors.danger },
+    textAlignVertical: 'top', fontFamily: fonts.body },
+  hint: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, fontFamily: fonts.body },
 });

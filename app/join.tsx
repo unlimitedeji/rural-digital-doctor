@@ -4,7 +4,7 @@ import { Button, Card, Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { LANGUAGES, PARTNER_KINDS, PROVIDER_TYPES, type ProviderType } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Kind = 'provider' | 'pharmacy' | 'lab';
 type Existing = { status: 'pending' | 'approved' | 'rejected'; review_note: string | null; created_at: string };
@@ -241,10 +241,10 @@ function Field({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
-  heading: { fontSize: 14, fontWeight: '600', color: colors.ink, marginTop: 4 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  heading: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink, marginTop: 4 },
+  label: { fontSize: 13, fontFamily: fonts.semibold, color: colors.ink },
+  cardTitle: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', gap: 8 },
   input: {
@@ -255,12 +255,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 12,
     fontSize: 15,
-    color: colors.ink,
-  },
+    color: colors.ink, fontFamily: fonts.body },
   checkRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: 44, marginTop: 4 },
   box: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: colors.brand },
-  tick: { color: '#FFFFFF', fontWeight: '700' },
-  checkText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink },
-  error: { fontSize: 14, color: colors.danger, lineHeight: 20 },
+  tick: { color: '#FFFFFF', fontFamily: fonts.bold },
+  checkText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, lineHeight: 20, fontFamily: fonts.body },
 });

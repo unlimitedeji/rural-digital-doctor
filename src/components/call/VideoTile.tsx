@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RtcSurfaceView } from 'react-native-agora';
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 /**
  * One person's video, or their initials when there is no picture (audio visit, camera off, not here yet).
@@ -30,7 +30,7 @@ export function VideoTile({
         <View style={styles.placeholder}>
           <View style={[styles.avatar, small && styles.avatarSmall]}>
             {name ? (
-              <Text style={[styles.initials, small && { fontSize: 16 }]}>{initialsOf(name)}</Text>
+              <Text style={[styles.initials, small && { fontSize: 16, fontFamily: fonts.body }]}>{initialsOf(name)}</Text>
             ) : (
               <Ionicons name="person" size={small ? 20 : 44} color="#FFFFFF" />
             )}
@@ -62,9 +62,9 @@ const styles = StyleSheet.create({
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 10 },
   avatar: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   avatarSmall: { width: 48, height: 48, borderRadius: 24 },
-  initials: { color: '#FFFFFF', fontSize: 38, fontWeight: '700' },
-  name: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', textAlign: 'center' },
-  caption: { color: '#C9D6D4', fontSize: 16, textAlign: 'center', lineHeight: 22 },
+  initials: { color: '#FFFFFF', fontSize: 38, fontFamily: fonts.display },
+  name: { color: '#FFFFFF', fontSize: 22, fontFamily: fonts.display, textAlign: 'center' },
+  caption: { color: '#C9D6D4', fontSize: 16, textAlign: 'center', lineHeight: 22, fontFamily: fonts.body },
   label: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
-  labelText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
+  labelText: { color: '#FFFFFF', fontSize: 11, fontFamily: fonts.semibold },
 });

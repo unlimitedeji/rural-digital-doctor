@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 /** A password box with a Show / Hide button, so people can check what they typed. */
 export function PasswordInput({
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  input: { flex: 1, height: '100%', paddingHorizontal: 14, fontSize: 16, color: colors.ink },
+  input: { flex: 1, height: '100%', paddingHorizontal: 14, fontSize: 16, color: colors.ink, fontFamily: fonts.body },
   toggle: { minWidth: 64, height: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  toggleText: { fontSize: 14, fontWeight: '600', color: colors.brand },
+  toggleText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.brand },
 });

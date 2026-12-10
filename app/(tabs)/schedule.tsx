@@ -1,11 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
 import { Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, naira, radius } from '@/lib/theme';
+import { colors, naira, radius, fonts } from '@/lib/theme';
 
 // weekday: 0 = Sunday ... 6 = Saturday
 const DAYS = [
@@ -24,6 +26,7 @@ type Hours = { weekday: number; start_time: string; end_time: string };
 type Fees = { fee_video_kobo: number; fee_audio_kobo: number; fee_clinic_kobo: number; slot_minutes: number };
 
 export default function Schedule() {
+  const { scrollY, onScroll } = useCollapsingTitle();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [hours, setHours] = useState<Hours[] | null>(null);
@@ -89,8 +92,9 @@ export default function Schedule() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>My schedule</Text>
+      <CompactBar title="My schedule" scrollY={scrollY} />
+      <Animated.ScrollView contentContainerStyle={styles.content} onScroll={onScroll} scrollEventThrottle={16}>
+        <LargeTitle title="My schedule" subtitle="When patients can book you." scrollY={scrollY} />
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <Text style={styles.heading}>Days I am available</Text>
@@ -144,7 +148,7 @@ export default function Schedule() {
         ) : (
           <Text style={styles.error}>Your doctor listing has not been set up yet.</Text>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }
@@ -152,15 +156,15 @@ export default function Schedule() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.ink },
-  heading: { fontSize: 14, fontWeight: '600', color: colors.ink, marginTop: 4 },
-  error: { fontSize: 14, color: colors.danger, lineHeight: 20 },
+  title: { fontSize: 26, fontFamily: fonts.display, color: colors.ink },
+  heading: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink, marginTop: 4 },
+  error: { fontSize: 14, color: colors.danger, lineHeight: 20, fontFamily: fonts.body },
   card: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14 },
   dayRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dayLabel: { width: 44, fontSize: 14, fontWeight: '600', color: colors.ink },
-  dayHours: { flex: 1, fontSize: 14, color: colors.ink },
+  dayLabel: { width: 44, fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
+  dayHours: { flex: 1, fontSize: 14, color: colors.ink, fontFamily: fonts.body },
   row: { flexDirection: 'row', gap: 8 },
   feeCard: { flex: 1, backgroundColor: colors.card, borderRadius: 14, padding: 12, gap: 2 },
-  feeLabel: { fontSize: 12, color: colors.muted },
-  feeValue: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  feeLabel: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  feeValue: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink },
 });

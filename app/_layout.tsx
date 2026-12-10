@@ -1,3 +1,6 @@
+import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
+import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,7 +10,7 @@ import { AuthProvider, needsCode, useAuth } from '@/lib/auth';
 import { LockProvider, useLock } from '@/lib/lock';
 import { ProfileProvider, useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 function Gate() {
   const { session, loading, aal } = useAuth();
@@ -62,8 +65,12 @@ function Gate() {
         headerStyle: { backgroundColor: colors.ground },
         headerShadowVisible: false,
         headerTintColor: colors.ink,
-        headerTitleStyle: { fontWeight: '600' },
+        headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
         contentStyle: { backgroundColor: colors.ground },
+        // Pages slide in over the last one, and on iPhone you can swipe back from anywhere on the screen.
+        animation: 'slide_from_right',
+        fullScreenGestureEnabled: true,
+        gestureEnabled: true,
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -91,6 +98,17 @@ function Gate() {
 }
 
 export default function RootLayout() {
+  const [fontsReady, fontError] = useFonts({
+    Fraunces_600SemiBold,
+    Fraunces_700Bold,
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+  });
+  // If the fonts fail to load the app still opens, in the phone's own font.
+  if (!fontsReady && !fontError) return <Loading />;
   return (
     <AuthProvider>
       <ProfileProvider>
@@ -105,7 +123,7 @@ export default function RootLayout() {
 
 const lockStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  brand: { fontSize: 14, fontWeight: '700', color: colors.brand },
-  title: { fontSize: 28, fontWeight: '700', color: colors.ink },
-  note: { fontSize: 15, color: colors.muted, textAlign: 'center', lineHeight: 22, marginBottom: 12 },
+  brand: { fontSize: 14, fontFamily: fonts.bold, color: colors.brand },
+  title: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
+  note: { fontSize: 15, color: colors.muted, textAlign: 'center', lineHeight: 22, marginBottom: 12, fontFamily: fonts.body },
 });

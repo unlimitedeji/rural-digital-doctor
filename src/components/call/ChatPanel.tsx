@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ChatMessage } from '@/calls/useCallChat';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 /** In-call chat sheet: for spelling a medicine name, sharing a number, or when the sound breaks up. */
 export function ChatPanel({
@@ -82,16 +82,16 @@ export function ChatPanel({
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%', backgroundColor: colors.card, borderTopLeftRadius: 22, borderTopRightRadius: 22 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 14 },
-  title: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  note: { fontSize: 12, color: colors.muted, paddingHorizontal: 16, paddingTop: 2 },
+  title: { fontSize: 18, fontFamily: fonts.bold, color: colors.ink },
+  note: { fontSize: 12, color: colors.muted, paddingHorizontal: 16, paddingTop: 2, fontFamily: fonts.body },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
   bubble: { maxWidth: '82%', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.brand },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.ground },
-  body: { fontSize: 16, color: colors.ink, lineHeight: 22 },
-  time: { fontSize: 11, color: colors.muted, marginTop: 2, alignSelf: 'flex-end' },
-  error: { color: colors.danger, fontSize: 13, paddingHorizontal: 16 },
+  body: { fontSize: 16, color: colors.ink, lineHeight: 22, fontFamily: fonts.body },
+  time: { fontSize: 11, color: colors.muted, marginTop: 2, alignSelf: 'flex-end', fontFamily: fonts.body },
+  error: { color: colors.danger, fontSize: 13, paddingHorizontal: 16, fontFamily: fonts.body },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: colors.line },
-  input: { flex: 1, minHeight: 44, maxHeight: 110, borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.ink },
+  input: { flex: 1, minHeight: 44, maxHeight: 110, borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.ink, fontFamily: fonts.body },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
 });

@@ -13,7 +13,32 @@ export const colors = {
   danger: '#B3261E',
 };
 
-export const radius = { sm: 12, md: 16, lg: 20 };
+export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
+
+/**
+ * LanDu's type pairing: Fraunces (a warm serif) for screen titles and big numbers, so the app reads
+ * like a trusted clinic rather than a template; Manrope (a clear, open sans) for everything else,
+ * which stays legible at small sizes on budget phones.
+ */
+export const fonts = {
+  display: 'Fraunces_600SemiBold',
+  displayBold: 'Fraunces_700Bold',
+  body: 'Manrope_400Regular',
+  medium: 'Manrope_500Medium',
+  semibold: 'Manrope_600SemiBold',
+  bold: 'Manrope_700Bold',
+  extrabold: 'Manrope_800ExtraBold',
+};
+
+/** Motion: springs, never linear. Taps 150-250 ms, sheets and pages 300-450 ms; closing is quicker than opening. */
+export const motion = {
+  tap: 180,
+  open: 360,
+  close: 240,
+  stagger: 30,
+  spring: { damping: 18, stiffness: 220, mass: 0.9 },
+  softSpring: { damping: 22, stiffness: 160 },
+};
 
 export type VisitMode = 'video' | 'audio' | 'clinic';
 

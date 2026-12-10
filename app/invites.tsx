@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Progress = 'invited' | 'signed_up' | 'applied' | 'approved';
 type Invite = {
@@ -241,13 +241,13 @@ const styles = StyleSheet.create({
   list: { padding: 16, gap: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12, borderWidth: 1, borderColor: colors.line },
   cardHead: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  name: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  meta: { fontSize: 14, color: colors.muted, lineHeight: 20 },
-  missing: { fontSize: 13, color: colors.amberText },
-  badge: { fontSize: 12, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
+  name: { fontSize: 17, fontFamily: fonts.bold, color: colors.ink },
+  meta: { fontSize: 14, color: colors.muted, lineHeight: 20, fontFamily: fonts.body },
+  missing: { fontSize: 13, color: colors.amberText, fontFamily: fonts.body },
+  badge: { fontSize: 12, fontFamily: fonts.bold, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
   row: { flexDirection: 'row', gap: 10 },
   form: { gap: 10 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  label: { fontSize: 13, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     borderWidth: 1.5,
     borderColor: colors.line,
@@ -256,8 +256,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    color: colors.ink,
-  },
-  error: { color: colors.danger, fontSize: 14 },
-  removeText: { color: colors.danger, fontSize: 14, fontWeight: '600' },
+    color: colors.ink, fontFamily: fonts.body },
+  error: { color: colors.danger, fontSize: 14, fontFamily: fonts.body },
+  removeText: { color: colors.danger, fontSize: 14, fontFamily: fonts.semibold },
 });

@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { LANGUAGES } from '@/lib/catalog';
 import { useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Details = {
   full_name: string;
@@ -133,7 +133,7 @@ export default function ProfileEdit() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12, paddingBottom: 32 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  label: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     height: 52,
     borderRadius: radius.sm,
@@ -142,9 +142,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: colors.ink,
-  },
+    color: colors.ink, fontFamily: fonts.body },
   row: { flexDirection: 'row', gap: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  error: { fontSize: 14, color: colors.danger },
+  error: { fontSize: 14, color: colors.danger, fontFamily: fonts.body },
 });

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 type Props = {
   video: boolean;
@@ -92,9 +92,9 @@ const styles = StyleSheet.create({
   control: { alignItems: 'center', gap: 5, width: 60 },
   circle: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   circleActive: { backgroundColor: '#FFFFFF' },
-  label: { color: '#FFFFFF', fontSize: 11, textAlign: 'center' },
+  label: { color: '#FFFFFF', fontSize: 11, textAlign: 'center', fontFamily: fonts.body },
   badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.amber, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeText: { color: colors.ink, fontSize: 11, fontWeight: '700' },
+  badgeText: { color: colors.ink, fontSize: 11, fontFamily: fonts.bold },
   leave: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.danger, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 30 },
-  leaveText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  leaveText: { color: '#FFFFFF', fontSize: 16, fontFamily: fonts.bold },
 });

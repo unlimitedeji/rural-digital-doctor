@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PasswordInput } from '@/components/PasswordInput';
 import { Button } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 // The password reset email opens the app here. The link carries a one-time code (PKCE) that only works
 // on the phone that asked for the reset, so a link sent by someone else cannot sign this phone in.
@@ -110,10 +110,10 @@ function readLink(raw: string | null): { code: string | null; error: string | nu
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground, padding: 24, paddingTop: 48, gap: 12 },
-  brand: { fontSize: 14, fontWeight: '700', color: colors.brand },
-  title: { fontSize: 28, fontWeight: '700', color: colors.ink },
+  brand: { fontSize: 14, fontFamily: fonts.bold, color: colors.brand },
+  title: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
   form: { gap: 10, marginTop: 12 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  label: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     height: 52,
     borderRadius: radius.sm,
@@ -122,7 +122,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: colors.ink,
-  },
-  notice: { fontSize: 14, lineHeight: 20 },
+    color: colors.ink, fontFamily: fonts.body },
+  notice: { fontSize: 14, lineHeight: 20, fontFamily: fonts.body },
 });

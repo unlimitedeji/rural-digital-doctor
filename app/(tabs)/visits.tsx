@@ -1,12 +1,14 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
 import { Avatar, Button, Loading, Message } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { callWindow, isCallVisit } from '@/lib/call';
 import { supabase } from '@/lib/supabase';
-import { colors, formatWhen, modeLabels, naira, radius, type VisitMode } from '@/lib/theme';
+import { colors, formatWhen, modeLabels, naira, radius, type VisitMode, fonts, motion } from '@/lib/theme';
 
 type Visit = {
   id: string;
@@ -28,6 +30,7 @@ const statusLabels: Record<Visit['status'], string> = {
 };
 
 export default function Visits() {
+  const { scrollY, onScroll } = useCollapsingTitle();
   const { session } = useAuth();
   const router = useRouter();
   const [visits, setVisits] = useState<Visit[] | null>(null);
@@ -70,14 +73,20 @@ export default function Visits() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={styles.title}>My visits</Text>
-      <FlatList
+      <CompactBar title="My visits" scrollY={scrollY} />
+      <Animated.FlatList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        ListHeaderComponent={<LargeTitle title="My visits" subtitle="Upcoming first. Calls open 10 minutes before." scrollY={scrollY} />}
         data={visits}
         keyExtractor={(v) => v.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={<Text style={styles.empty}>You have no visits yet.</Text>}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
+        renderItem={({ item, index }) => (
+          <Animated.View
+            style={styles.card}
+            entering={FadeInDown.delay(Math.min(index, 8) * motion.stagger).springify().damping(18).reduceMotion(ReduceMotion.System)}
+          >
             <View style={styles.row}>
               <Text style={styles.when}>{formatWhen(item.starts_at)}</Text>
               <Text style={styles.status}>{statusLabels[item.status]}</Text>
@@ -116,7 +125,7 @@ export default function Visits() {
             {item.status === 'pending_payment' || (item.status === 'confirmed' && new Date(item.starts_at) > new Date()) ? (
               <Button label="Cancel visit" variant="outline" busy={cancelling === item.id} onPress={() => cancel(item.id)} />
             ) : null}
-          </View>
+          </Animated.View>
         )}
       />
     </SafeAreaView>
@@ -124,17 +133,17 @@ export default function Visits() {
 }
 
 const styles = StyleSheet.create({
-  callNote: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  callNote: { fontSize: 14, color: colors.muted, lineHeight: 20, fontFamily: fonts.body },
   screen: { flex: 1, backgroundColor: colors.ground },
-  title: { fontSize: 26, fontWeight: '700', color: colors.ink, paddingHorizontal: 20, paddingTop: 20 },
+  title: { fontSize: 26, fontFamily: fonts.display, color: colors.ink, paddingHorizontal: 20, paddingTop: 20 },
   list: { padding: 20, gap: 12 },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 40 },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 40, fontFamily: fonts.body },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  when: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  when: { fontSize: 13, fontFamily: fonts.bold, color: colors.ink },
   status: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.brandDark,
     backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
@@ -143,6 +152,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   doctor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted },
+  name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
 });

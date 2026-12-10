@@ -7,7 +7,7 @@ import { Button, Card, Loading } from '@/components/ui';
 import { needsCode, useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Factor = { id: string; status: string; factor_type: string };
 type Setup = { factorId: string; secret: string; uri: string };
@@ -177,9 +177,9 @@ function CodeInput({ value, onChange }: { value: string; onChange: (v: string) =
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 14 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.ink },
-  note: { fontSize: 15, color: colors.muted, lineHeight: 22 },
-  secret: { fontSize: 18, fontWeight: '700', color: colors.ink, letterSpacing: 1, textAlign: 'center', marginBottom: 12 },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
+  note: { fontSize: 15, color: colors.muted, lineHeight: 22, fontFamily: fonts.body },
+  secret: { fontSize: 18, fontFamily: fonts.bold, color: colors.ink, letterSpacing: 1, textAlign: 'center', marginBottom: 12 },
   row: { flexDirection: 'row', gap: 10 },
   code: {
     height: 60,
@@ -190,7 +190,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     letterSpacing: 8,
     textAlign: 'center',
-    color: colors.ink,
-  },
-  notice: { fontSize: 15, lineHeight: 21 },
+    color: colors.ink, fontFamily: fonts.body },
+  notice: { fontSize: 15, lineHeight: 21, fontFamily: fonts.body },
 });

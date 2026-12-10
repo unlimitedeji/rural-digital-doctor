@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 // DRAFT for legal review. A Nigerian lawyer must check this against the Nigeria Data Protection Act 2023,
 // and fill in the bracketed details, before the app is offered to the public.
@@ -55,7 +55,7 @@ export default function Privacy() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 16 },
-  draft: { fontSize: 13, color: colors.amberText, backgroundColor: colors.amberTint, borderRadius: 12, padding: 10, overflow: 'hidden' },
-  heading: { fontSize: 16, fontWeight: '700', color: colors.ink },
-  body: { fontSize: 14, lineHeight: 21, color: colors.ink },
+  draft: { fontSize: 13, color: colors.amberText, backgroundColor: colors.amberTint, borderRadius: 12, padding: 10, overflow: 'hidden', fontFamily: fonts.body },
+  heading: { fontSize: 16, fontFamily: fonts.bold, color: colors.ink },
+  body: { fontSize: 14, lineHeight: 21, color: colors.ink, fontFamily: fonts.body },
 });

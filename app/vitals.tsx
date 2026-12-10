@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 import { formatVital, VITALS, vitalInfo, type Vital, type VitalKind } from '@/lib/vitals';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12, paddingBottom: 32 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 12 },
-  heading: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  heading: { fontSize: 17, fontFamily: fonts.bold, color: colors.ink },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: {
@@ -150,16 +150,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 18,
     color: colors.ink,
-    backgroundColor: colors.ground,
-  },
-  slash: { fontSize: 22, color: colors.muted },
-  unit: { fontSize: 14, color: colors.muted, minWidth: 56 },
-  hint: { fontSize: 13, color: colors.muted },
-  notice: { fontSize: 14, lineHeight: 20 },
-  empty: { fontSize: 15, color: colors.muted },
+    backgroundColor: colors.ground, fontFamily: fonts.body },
+  slash: { fontSize: 22, color: colors.muted, fontFamily: fonts.body },
+  unit: { fontSize: 14, color: colors.muted, minWidth: 56, fontFamily: fonts.body },
+  hint: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
+  notice: { fontSize: 14, lineHeight: 20, fontFamily: fonts.body },
+  empty: { fontSize: 15, color: colors.muted, fontFamily: fonts.body },
   rowCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  value: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  label: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  small: { fontSize: 12, color: colors.muted, lineHeight: 17, fontFamily: fonts.body },
+  value: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink },
 });

@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Button, Card, Chip, Loading, Message } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
-import { colors, formatWhen, modeLabels, naira, type VisitMode } from '@/lib/theme';
+import { colors, formatWhen, modeLabels, naira, type VisitMode, fonts } from '@/lib/theme';
 
 type Appointment = {
   id: string;
@@ -129,13 +129,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 14 },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted },
-  fee: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  heading: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
+  fee: { fontSize: 18, fontFamily: fonts.bold, color: colors.ink },
+  heading: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   safe: { backgroundColor: colors.brandTint, borderRadius: 14, padding: 12 },
-  safeText: { fontSize: 13, lineHeight: 18, color: colors.brandDark },
-  pending: { fontSize: 13, lineHeight: 19, color: colors.amberText, backgroundColor: colors.amberTint, borderRadius: 14, padding: 12 },
-  error: { fontSize: 14, lineHeight: 20, color: colors.danger },
+  safeText: { fontSize: 13, lineHeight: 18, color: colors.brandDark, fontFamily: fonts.body },
+  pending: { fontSize: 13, lineHeight: 19, color: colors.amberText, backgroundColor: colors.amberTint, borderRadius: 14, padding: 12, fontFamily: fonts.body },
+  error: { fontSize: 14, lineHeight: 20, color: colors.danger, fontFamily: fonts.body },
   footer: { paddingHorizontal: 20, paddingVertical: 12, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
 });

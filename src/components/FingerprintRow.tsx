@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useLock } from '@/lib/lock';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 /** A switch that turns the fingerprint lock on or off. Shown on the patient home and the doctor queue. */
 export function FingerprintRow() {
@@ -33,7 +33,7 @@ export function FingerprintRow() {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  label: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  note: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  error: { fontSize: 13, color: colors.danger },
+  label: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  note: { fontSize: 12, color: colors.muted, lineHeight: 17, fontFamily: fonts.body },
+  error: { fontSize: 13, color: colors.danger, fontFamily: fonts.body },
 });

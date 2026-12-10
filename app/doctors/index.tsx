@@ -4,7 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { Avatar, Loading, Message } from '@/components/ui';
 import { providerLabel } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
-import { colors, naira, radius } from '@/lib/theme';
+import { colors, naira, radius, fonts } from '@/lib/theme';
 
 type Doctor = {
   id: string;
@@ -104,10 +104,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     paddingHorizontal: 16,
     fontSize: 15,
-    color: colors.ink,
-  },
+    color: colors.ink, fontFamily: fonts.body },
   list: { padding: 20, gap: 10 },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 40 },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 40, fontFamily: fonts.body },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bottom: {
@@ -118,9 +117,9 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     gap: 8,
   },
-  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted },
-  fee: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  small: { fontSize: 12, color: colors.muted },
-  online: { fontSize: 12, fontWeight: '700', color: colors.brand },
+  name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
+  fee: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink },
+  small: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  online: { fontSize: 12, fontFamily: fonts.bold, color: colors.brand },
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { colors, initials, radius } from '@/lib/theme';
+import { colors, initials, radius, fonts } from '@/lib/theme';
 
 export function Button({
   label,
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   buttonPrimary: { backgroundColor: colors.brand },
   buttonOutline: { backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.brand },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { fontSize: 16, fontWeight: '600' },
+  buttonText: { fontSize: 16, fontFamily: fonts.semibold },
   chip: {
     minHeight: 48,
     paddingHorizontal: 12,
@@ -103,12 +103,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },
-  chipLabel: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  chipNote: { fontSize: 12, color: colors.muted },
+  chipLabel: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
+  chipNote: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
   chipTextOn: { color: '#FFFFFF' },
   avatar: { backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.brand, fontWeight: '700' },
+  avatarText: { color: colors.brand, fontFamily: fonts.bold },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.ground },
-  message: { fontSize: 15, color: colors.muted, textAlign: 'center', lineHeight: 22 },
+  message: { fontSize: 15, color: colors.muted, textAlign: 'center', lineHeight: 22, fontFamily: fonts.body },
 });

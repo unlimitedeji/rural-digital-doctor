@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, naira, radius } from '@/lib/theme';
+import { colors, naira, radius, fonts } from '@/lib/theme';
 
 type Tx = { id: string; amount_kobo: number; description: string; created_at: string };
 
@@ -77,14 +77,14 @@ export default function Wallet() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
-  title: { fontSize: 26, fontWeight: '700', color: colors.ink, paddingHorizontal: 20, paddingTop: 20 },
+  title: { fontSize: 26, fontFamily: fonts.display, color: colors.ink, paddingHorizontal: 20, paddingTop: 20 },
   balanceCard: { backgroundColor: colors.brand, borderRadius: radius.lg, padding: 18, margin: 20, gap: 4 },
-  balanceLabel: { fontSize: 12, fontWeight: '600', color: '#CFE9E3' },
-  balance: { fontSize: 34, fontWeight: '700', color: '#FFFFFF' },
-  balanceNote: { fontSize: 13, color: '#CFE9E3', lineHeight: 18 },
-  section: { fontSize: 17, fontWeight: '600', color: colors.ink, paddingHorizontal: 20 },
+  balanceLabel: { fontSize: 12, fontFamily: fonts.semibold, color: '#CFE9E3' },
+  balance: { fontSize: 34, fontFamily: fonts.display, color: '#FFFFFF' },
+  balanceNote: { fontSize: 13, color: '#CFE9E3', lineHeight: 18, fontFamily: fonts.body },
+  section: { fontSize: 17, fontFamily: fonts.semibold, color: colors.ink, paddingHorizontal: 20 },
   list: { padding: 20, gap: 8 },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24 },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24, fontFamily: fonts.body },
   row: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  rowLabel: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  rowMeta: { fontSize: 12, color: colors.muted },
-  amount: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  rowLabel: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
+  rowMeta: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  amount: { fontSize: 14, fontFamily: fonts.bold, color: colors.ink },
 });

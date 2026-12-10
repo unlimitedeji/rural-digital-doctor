@@ -2,12 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
-import { colors, formatWhen, initials, modeLabels, naira, radius, type VisitMode } from '@/lib/theme';
+import { colors, formatWhen, initials, modeLabels, naira, radius, type VisitMode, fonts, motion } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -113,7 +114,7 @@ export default function Home() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         {/* Greeting */}
-        <View style={styles.header}>
+        <Animated.View entering={rise(0)} style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => router.push('/profile')} style={styles.headerAvatar}>
             <Text style={styles.headerAvatarText}>{initials(profile?.full_name || 'You')}</Text>
           </Pressable>
@@ -124,7 +125,7 @@ export default function Home() {
             </Text>
             <Text style={styles.question}>How do you feel today?</Text>
           </View>
-        </View>
+        </Animated.View>
 
         {!verified ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/verify')} style={styles.verifyBanner}>
@@ -134,7 +135,7 @@ export default function Home() {
         ) : null}
 
         {/* Main call to action */}
-        <View style={styles.hero}>
+        <Animated.View entering={rise(1)} style={styles.hero}>
           <View style={styles.heroPattern} />
           <Text style={styles.heroTitle}>Need care today?</Text>
           <Text style={styles.heroText}>
@@ -146,10 +147,10 @@ export default function Home() {
             <Text style={styles.heroButtonText}>See a doctor</Text>
             <Ionicons name="arrow-forward" size={18} color={colors.ink} />
           </Pressable>
-        </View>
+        </Animated.View>
 
         {/* Wallet */}
-        <View style={styles.walletCard}>
+        <Animated.View entering={rise(2)} style={styles.walletCard}>
           <View style={[styles.tileIcon, { backgroundColor: colors.brandTint }]}>
             <Ionicons name="wallet" size={26} color={colors.brand} />
           </View>
@@ -160,15 +161,15 @@ export default function Home() {
           <Pressable accessibilityRole="button" onPress={() => router.push('/wallet')} style={styles.topUp}>
             <Text style={styles.topUpText}>Top up</Text>
           </Pressable>
-        </View>
+        </Animated.View>
 
         {/* Quick actions */}
-        <View style={styles.grid}>
+        <Animated.View entering={rise(3)} style={styles.grid}>
           <Tile icon="calendar" label="Book a visit" onPress={() => router.push('/doctors')} />
           <Tile icon="call" label="Emergency call" danger onPress={() => Linking.openURL(`tel:${EMERGENCY_NUMBER}`)} />
           <Tile icon="cloud-upload" label="Upload test results" onPress={() => router.push('/records')} />
           <Tile icon="pulse" label="Share vitals" onPress={() => router.push('/vitals')} />
-        </View>
+        </Animated.View>
 
         {/* Upcoming visit */}
         <View style={styles.sectionRow}>
@@ -278,14 +279,19 @@ function EmptyCard({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
+/** Home's first sections rise in one after another on first open, skipped under reduced motion. */
+function rise(i: number) {
+  return FadeInDown.delay(i * motion.stagger).springify().damping(20).reduceMotion(ReduceMotion.System);
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 16, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerAvatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
-  headerAvatarText: { fontSize: 18, fontWeight: '700', color: colors.brand },
-  greeting: { fontSize: 15, color: colors.muted },
-  question: { fontSize: 20, fontWeight: '700', color: colors.ink },
+  headerAvatarText: { fontSize: 18, fontFamily: fonts.bold, color: colors.brand },
+  greeting: { fontSize: 15, color: colors.muted, fontFamily: fonts.body },
+  question: { fontSize: 20, fontFamily: fonts.bold, color: colors.ink },
   verifyBanner: {
     minHeight: 52,
     backgroundColor: colors.amberTint,
@@ -295,7 +301,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  verifyText: { fontSize: 16, fontWeight: '600', color: colors.amberText },
+  verifyText: { fontSize: 16, fontFamily: fonts.semibold, color: colors.amberText },
   hero: { backgroundColor: colors.brand, borderRadius: 24, padding: 20, gap: 8, overflow: 'hidden' },
   heroPattern: {
     position: 'absolute',
@@ -307,8 +313,8 @@ const styles = StyleSheet.create({
     borderWidth: 28,
     borderColor: 'rgba(255,255,255,0.08)',
   },
-  heroTitle: { fontSize: 24, fontWeight: '700', color: '#FFFFFF' },
-  heroText: { fontSize: 14, color: '#CFE9E3', lineHeight: 20 },
+  heroTitle: { fontSize: 24, fontFamily: fonts.display, color: '#FFFFFF' },
+  heroText: { fontSize: 14, color: '#CFE9E3', lineHeight: 20, fontFamily: fonts.body },
   heroButton: {
     alignSelf: 'flex-start',
     marginTop: 8,
@@ -320,11 +326,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  heroButtonText: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  heroButtonText: { fontSize: 16, fontFamily: fonts.bold, color: colors.ink },
   walletCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  walletAmount: { fontSize: 24, fontWeight: '700', color: colors.ink },
+  walletAmount: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
   topUp: { minHeight: 44, paddingHorizontal: 18, borderRadius: 14, backgroundColor: colors.brand, justifyContent: 'center' },
-  topUpText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  topUpText: { fontSize: 15, fontFamily: fonts.bold, color: '#FFFFFF' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: {
     flexBasis: '47%',
@@ -339,24 +345,24 @@ const styles = StyleSheet.create({
   },
   tileDanger: { backgroundColor: '#FBECEB', borderWidth: 1.5, borderColor: '#F2C4C0' },
   tileIcon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  tileLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink, lineHeight: 20 },
+  tileLabel: { flex: 1, fontSize: 15, fontFamily: fonts.semibold, color: colors.ink, lineHeight: 20 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  section: { fontSize: 20, fontWeight: '700', color: colors.ink },
+  section: { fontSize: 20, fontFamily: fonts.bold, color: colors.ink },
   seeAll: { minHeight: 44, justifyContent: 'center' },
-  seeAllText: { fontSize: 15, fontWeight: '600', color: colors.brand },
+  seeAllText: { fontSize: 15, fontFamily: fonts.semibold, color: colors.brand },
   nextCard: { backgroundColor: colors.brand, borderRadius: radius.lg, padding: 16, gap: 10 },
-  nextLabel: { fontSize: 13, fontWeight: '700', color: colors.amber },
+  nextLabel: { fontSize: 13, fontFamily: fonts.bold, color: colors.amber },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   nextAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  nextAvatarText: { fontSize: 15, fontWeight: '700', color: colors.brand },
-  nextDoctor: { fontSize: 17, fontWeight: '600', color: '#FFFFFF' },
-  nextMeta: { fontSize: 13, color: '#CFE9E3' },
+  nextAvatarText: { fontSize: 15, fontFamily: fonts.bold, color: colors.brand },
+  nextDoctor: { fontSize: 17, fontFamily: fonts.semibold, color: '#FFFFFF' },
+  nextMeta: { fontSize: 13, color: '#CFE9E3', fontFamily: fonts.body },
   empty: { backgroundColor: '#E6ECEB', borderRadius: radius.lg, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  emptyText: { flex: 1, fontSize: 15, color: colors.muted, lineHeight: 21 },
+  emptyText: { flex: 1, fontSize: 15, color: colors.muted, lineHeight: 21, fontFamily: fonts.body },
   medCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  medName: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  muted: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  small: { fontSize: 12, color: colors.muted },
+  medName: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  muted: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
+  small: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
   doctorRow: { backgroundColor: colors.card, borderRadius: radius.md, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  fee: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  fee: { fontSize: 14, fontFamily: fonts.bold, color: colors.ink },
 });

@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Kind = 'lab' | 'xray' | 'ultrasound' | 'ct' | 'other';
 type RecordRow = {
@@ -203,8 +203,8 @@ export default function Records() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   list: { padding: 20, gap: 12 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.ink },
-  section: { fontSize: 17, fontWeight: '600', color: colors.ink },
+  title: { fontSize: 26, fontFamily: fonts.display, color: colors.ink },
+  section: { fontSize: 17, fontFamily: fonts.semibold, color: colors.ink },
   addCard: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
@@ -215,8 +215,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10 },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  cardTitle: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
   input: {
     height: 48,
     borderRadius: radius.sm,
@@ -225,13 +225,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 15,
     color: colors.ink,
-    backgroundColor: colors.ground,
-  },
+    backgroundColor: colors.ground, fontFamily: fonts.body },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   buttons: { flexDirection: 'row', gap: 8 },
-  notice: { fontSize: 13, color: colors.brandDark, lineHeight: 19 },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 16 },
-  finding: { fontSize: 13, lineHeight: 19, color: colors.ink, backgroundColor: colors.ground, borderRadius: 12, padding: 10 },
+  notice: { fontSize: 13, color: colors.brandDark, lineHeight: 19, fontFamily: fonts.body },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 16, fontFamily: fonts.body },
+  finding: { fontSize: 13, lineHeight: 19, color: colors.ink, backgroundColor: colors.ground, borderRadius: 12, padding: 10, fontFamily: fonts.body },
   doctorPick: {
     minHeight: 48,
     borderRadius: radius.sm,
@@ -241,5 +240,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
-  doctorPickText: { fontSize: 14, fontWeight: '600', color: colors.brand },
+  doctorPickText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.brand },
 });

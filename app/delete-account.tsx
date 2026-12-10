@@ -5,7 +5,7 @@ import { Button, Card, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { safeMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 
 type Request = { id: string; status: 'pending' | 'done' | 'rejected'; created_at: string; review_note: string | null };
 
@@ -98,10 +98,10 @@ export default function DeleteAccount() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 14 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.ink },
-  note: { fontSize: 15, color: colors.muted, lineHeight: 22 },
-  point: { fontSize: 15, color: colors.ink, lineHeight: 22, marginBottom: 8 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
+  note: { fontSize: 15, color: colors.muted, lineHeight: 22, fontFamily: fonts.body },
+  point: { fontSize: 15, color: colors.ink, lineHeight: 22, marginBottom: 8, fontFamily: fonts.body },
+  label: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     minHeight: 90,
     borderRadius: radius.sm,
@@ -111,7 +111,6 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
     color: colors.ink,
-    textAlignVertical: 'top',
-  },
-  error: { fontSize: 15, color: colors.danger },
+    textAlignVertical: 'top', fontFamily: fonts.body },
+  error: { fontSize: 15, color: colors.danger, fontFamily: fonts.body },
 });

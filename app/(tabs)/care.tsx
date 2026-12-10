@@ -1,13 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { providerLabel } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, fonts } from '@/lib/theme';
 import { formatVital, latestByKind, vitalInfo, type Vital } from '@/lib/vitals';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -16,6 +18,7 @@ type TeamMember = { id: string; display_name: string; specialty: string; provide
 type Referral = { id: string; refer_to: string; urgency: string };
 
 export default function Care() {
+  const { scrollY, onScroll } = useCollapsingTitle();
   const { session } = useAuth();
   const router = useRouter();
   const userId = session?.user.id;
@@ -67,8 +70,9 @@ export default function Care() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Your care</Text>
+      <CompactBar title="Your care" scrollY={scrollY} />
+      <Animated.ScrollView contentContainerStyle={styles.content} onScroll={onScroll} scrollEventThrottle={16}>
+        <LargeTitle title="Your care" subtitle="Your record, results and the people looking after you." scrollY={scrollY} />
 
         <Group>
           <Header icon="folder-open" title="Health record" note="Allergies, conditions and operations" onPress={() => router.push('/health-record')} />
@@ -118,7 +122,7 @@ export default function Care() {
             <Item key={r.id} icon="business" label="Referred to" value={r.refer_to} last={i === referrals.length - 1} />
           ))}
         </Group>
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }
@@ -167,16 +171,16 @@ function Item({ icon, label, value, last }: { icon: IconName; label: string; val
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 16, paddingBottom: 32 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.ink },
+  title: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
   group: { backgroundColor: '#E6ECEB', borderRadius: 24, padding: 12 },
-  groupNote: { fontSize: 14, color: colors.muted, lineHeight: 20, padding: 12 },
+  groupNote: { fontSize: 14, color: colors.muted, lineHeight: 20, padding: 12, fontFamily: fonts.body },
   header: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
   headerIcon: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  headerNote: { fontSize: 13, color: colors.muted },
+  headerTitle: { fontSize: 17, fontFamily: fonts.bold, color: colors.ink },
+  headerNote: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 8, paddingVertical: 12 },
   itemLine: { borderBottomWidth: 1, borderBottomColor: '#D7E0DE' },
   itemIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  itemLabel: { fontSize: 12, color: colors.muted },
-  itemValue: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  itemLabel: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
+  itemValue: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
 });

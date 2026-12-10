@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Avatar, Button, Card, Loading, Message } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
-import { colors, formatWhen, modeLabels, naira, radius, type VisitMode } from '@/lib/theme';
+import { colors, formatWhen, modeLabels, naira, radius, type VisitMode, fonts } from '@/lib/theme';
 
 type PartnerRef = { id: string; name: string; town: string | null; address: string | null; phone: string | null };
 type Prescription = {
@@ -219,14 +219,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  heading: { fontSize: 15, fontWeight: '600', color: colors.ink, marginTop: 4 },
-  body: { fontSize: 14, lineHeight: 21, color: colors.ink },
-  error: { fontSize: 14, color: colors.danger },
-  status: { fontSize: 13, fontWeight: '600', color: colors.brandDark },
-  urgency: { fontSize: 12, fontWeight: '700', color: colors.brandDark },
+  name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
+  heading: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink, marginTop: 4 },
+  body: { fontSize: 14, lineHeight: 21, color: colors.ink, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, fontFamily: fonts.body },
+  status: { fontSize: 13, fontFamily: fonts.semibold, color: colors.brandDark },
+  urgency: { fontSize: 12, fontFamily: fonts.bold, color: colors.brandDark },
   urgent: { color: colors.danger },
   option: { borderWidth: 1.5, borderColor: colors.brand, borderRadius: radius.sm, padding: 12, gap: 2, minHeight: 48 },
-  optionName: { fontSize: 14, fontWeight: '600', color: colors.brand },
+  optionName: { fontSize: 14, fontFamily: fonts.semibold, color: colors.brand },
 });

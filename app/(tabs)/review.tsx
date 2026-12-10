@@ -6,7 +6,7 @@ import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { PARTNER_KINDS, providerLabel } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
-import { colors, naira, radius } from '@/lib/theme';
+import { colors, naira, radius, fonts } from '@/lib/theme';
 
 type IdentityCheck = {
   id: string;
@@ -295,14 +295,14 @@ export default function Review() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   list: { padding: 20, gap: 12 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.ink },
-  meta: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  error: { fontSize: 14, color: colors.danger },
-  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24 },
+  title: { fontSize: 26, fontFamily: fonts.display, color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
+  error: { fontSize: 14, color: colors.danger, fontFamily: fonts.body },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 24, fontFamily: fonts.body },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 4 },
-  kind: { fontSize: 12, fontWeight: '700', color: colors.brand },
-  name: { fontSize: 17, fontWeight: '600', color: colors.ink },
-  licence: { fontSize: 14, fontWeight: '600', color: colors.ink, marginVertical: 2 },
+  kind: { fontSize: 12, fontFamily: fonts.bold, color: colors.brand },
+  name: { fontSize: 17, fontFamily: fonts.semibold, color: colors.ink },
+  licence: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink, marginVertical: 2 },
   input: {
     minHeight: 46,
     borderRadius: radius.sm,
@@ -311,7 +311,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     fontSize: 14,
     color: colors.ink,
-    marginTop: 8,
-  },
+    marginTop: 8, fontFamily: fonts.body },
   row: { flexDirection: 'row', gap: 8, marginTop: 8 },
 });

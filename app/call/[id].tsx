@@ -13,7 +13,7 @@ import { ChatPanel } from '@/components/call/ChatPanel';
 import { VideoTile } from '@/components/call/VideoTile';
 import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 /**
  * A private call for one paid visit: a lobby to check camera and microphone, then the call itself.
@@ -224,8 +224,8 @@ function Banner({ tone, text }: { tone: 'warn' | 'info'; text: string }) {
 const styles = StyleSheet.create({
   dark: { flex: 1, backgroundColor: '#0B1F22' },
   lobby: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  lobbyTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', textAlign: 'center' },
-  lobbyMeta: { color: '#C9D6D4', fontSize: 14, textAlign: 'center' },
+  lobbyTitle: { color: '#FFFFFF', fontSize: 22, fontFamily: fonts.display, textAlign: 'center' },
+  lobbyMeta: { color: '#C9D6D4', fontSize: 14, textAlign: 'center', fontFamily: fonts.body },
   preview: { width: '100%', aspectRatio: 3 / 4, maxHeight: 380, borderRadius: 20 },
   lobbyToggles: { flexDirection: 'row', gap: 10 },
   toggle: {
@@ -238,8 +238,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   toggleOff: { backgroundColor: '#FFFFFF' },
-  toggleText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
-  cancel: { color: '#C9D6D4', fontSize: 15 },
+  toggleText: { color: '#FFFFFF', fontSize: 14, fontFamily: fonts.semibold },
+  cancel: { color: '#C9D6D4', fontSize: 15, fontFamily: fonts.body },
   self: { position: 'absolute', top: 100, right: 16, width: 104, height: 150, borderRadius: 14 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
   },
-  pillText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  pillText: { color: '#FFFFFF', fontSize: 13, fontFamily: fonts.semibold },
   banner: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, marginHorizontal: 20 },
-  bannerText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  bannerText: { fontSize: 14, fontFamily: fonts.semibold, textAlign: 'center' },
 });
