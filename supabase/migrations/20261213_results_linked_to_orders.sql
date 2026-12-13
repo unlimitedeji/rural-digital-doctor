@@ -1,0 +1,7 @@
+-- Applied as migration results_linked_to_orders (2026-12-13). Summary:
+-- records.lab_order_id + uploaded_by; record_shares.seen_at.
+-- Trigger check_record_order: a result can only attach to the same patient's order.
+-- Trigger route_result: attaching a result shares it with the ordering doctor and marks the order result_ready.
+-- RPCs partner_add_result / partner_attach_result: a lab uploads a result onto its own order (no read-back).
+-- Storage policy "lab uploads result files": insert-only into <patient>/<record>/ for a record the lab created in the last hour.
+-- Policy "doctor marks result seen": doctors update seen_at on their own shares.

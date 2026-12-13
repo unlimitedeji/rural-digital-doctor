@@ -28,7 +28,15 @@ type Visit = {
     past_surgeries: string | null;
   } | null;
 };
-type SharedRecord = { id: string; title: string; kind: string; storage_paths: string[] };
+type SharedRecord = {
+  id: string;
+  title: string;
+  kind: string;
+  storage_paths: string[];
+  created_at: string;
+  lab_order_id: string | null;
+  record_shares: { doctor_id: string; seen_at: string | null }[];
+};
 type Item = { medicine: string; instructions: string; days: string };
 
 const EMPTY_ITEM: Item = { medicine: '', instructions: '', days: '' };
@@ -70,7 +78,11 @@ export default function DoctorVisit() {
     const data = v.data as unknown as Visit;
     setVisit(data);
     // Row level security returns only the results this patient has shared with this doctor.
-    const r = await supabase.from('records').select('id, title, kind, storage_paths').eq('patient_id', data.patient_id);
+    const r = await supabase
+      .from('records')
+      .select('id, title, kind, storage_paths, created_at, lab_order_id, record_shares(doctor_id, seen_at)')
+      .eq('patient_id', data.patient_id)
+      .order('created_at', { ascending: false });
     setRecords((r.data as SharedRecord[] | null) ?? []);
     const vit = await supabase
       .from('vitals')
@@ -92,6 +104,16 @@ export default function DoctorVisit() {
     if (!path) return;
     const signed = await supabase.storage.from('records').createSignedUrl(path, 300);
     setViewer({ record, url: signed.data?.signedUrl ?? null });
+    // Opening a new result clears it from the "Results in" alert.
+    const me = session?.user.id;
+    if (me && record.record_shares.some((x) => x.doctor_id === me && !x.seen_at)) {
+      await supabase.from('record_shares').update({ seen_at: new Date().toISOString() }).eq('record_id', record.id).eq('doctor_id', me);
+      setRecords((list) =>
+        list.map((x) =>
+          x.id === record.id ? { ...x, record_shares: x.record_shares.map((sh) => (sh.doctor_id === me ? { ...sh, seen_at: new Date().toISOString() } : sh)) } : x,
+        ),
+      );
+    }
   }
 
   async function saveFinding() {
@@ -232,7 +254,16 @@ export default function DoctorVisit() {
         ) : (
           records.map((r) => (
             <Pressable key={r.id} accessibilityRole="button" onPress={() => openRecord(r)} style={styles.recordRow}>
-              <Text style={styles.recordTitle}>{r.title}</Text>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.recordTitle}>{r.title}</Text>
+                <Text style={styles.meta}>
+                  {r.lab_order_id ? 'Result for a test you ordered' : 'Shared by the patient'} ·{' '}
+                  {new Date(r.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}
+                </Text>
+              </View>
+              {r.record_shares.some((x) => x.doctor_id === session?.user.id && !x.seen_at) ? (
+                <Text style={styles.newBadge}>New</Text>
+              ) : null}
               <Text style={styles.link}>View</Text>
             </Pressable>
           ))
@@ -404,6 +435,17 @@ export default function DoctorVisit() {
 }
 
 const styles = StyleSheet.create({
+  newBadge: {
+    backgroundColor: colors.amberTint,
+    color: colors.amberText,
+    fontSize: 12,
+    fontFamily: fonts.bold,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginRight: 8,
+  },
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 12 },
   name: { fontSize: 19, fontFamily: fonts.semibold, color: colors.ink },

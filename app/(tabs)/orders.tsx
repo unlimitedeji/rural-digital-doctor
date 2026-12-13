@@ -1,3 +1,5 @@
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -107,6 +109,46 @@ export default function Orders() {
     else setReloads((n) => n + 1);
   }
 
+  /**
+   * Labs send the result straight onto the order: it goes to the ordering doctor and the patient,
+   * and the order turns "Result ready". The lab cannot open the file again afterwards.
+   */
+  async function uploadResult(order: Lab, source: 'camera' | 'file') {
+    let file: { uri: string; name: string; mimeType: string } | null = null;
+    if (source === 'camera') {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) {
+        setError('Allow camera access to photograph the result.');
+        return;
+      }
+      const shot = await ImagePicker.launchCameraAsync({ quality: 0.7 });
+      const a = shot.canceled ? null : shot.assets[0];
+      if (a) file = { uri: a.uri, name: a.fileName ?? 'result.jpg', mimeType: a.mimeType ?? 'image/jpeg' };
+    } else {
+      const doc = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'application/pdf'], copyToCacheDirectory: true });
+      const a = doc.canceled ? null : doc.assets[0];
+      if (a) file = { uri: a.uri, name: a.name, mimeType: a.mimeType ?? 'application/pdf' };
+    }
+    if (!file) return;
+    setBusyId(order.id);
+    setError(null);
+    try {
+      const made = await supabase.rpc('partner_add_result', { p_lab_order: order.id, p_title: order.test_name });
+      const row = (made.data as { record_id: string; patient_id: string }[] | null)?.[0];
+      if (made.error || !row) throw made.error;
+      const path = `${row.patient_id}/${row.record_id}/${file.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-60)}`;
+      const body = await (await fetch(file.uri)).arrayBuffer();
+      const up = await supabase.storage.from('records').upload(path, body, { contentType: file.mimeType });
+      if (up.error) throw up.error;
+      const done = await supabase.rpc('partner_attach_result', { p_record: row.record_id, p_lab_order: order.id, p_paths: [path] });
+      if (done.error) throw done.error;
+      setReloads((n) => n + 1);
+    } catch {
+      setError('Could not send the result. Check your network and try again.');
+    }
+    setBusyId(null);
+  }
+
   if (partner === undefined) return <Loading />;
 
   const status = (o: Order) => (o.kind === 'prescription' ? o.row.fulfilment_status : o.row.status);
@@ -176,9 +218,22 @@ export default function Orders() {
                   {item.row.notes ? <Text style={styles.meta}>{item.row.notes}</Text> : null}
                 </>
               )}
-              {next.length > 0 ? (
+              {item.kind === 'lab' && ['sent', 'sample_taken'].includes(s) ? (
+                <View style={{ gap: 6 }}>
+                  <Text style={styles.meta}>Send the result: it goes straight to the doctor and the patient.</Text>
+                  <View style={styles.row}>
+                    <View style={{ flex: 1 }}>
+                      <Button label="Photo of result" onPress={() => uploadResult(item.row as Lab, 'camera')} busy={busyId === item.row.id} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Button label="PDF or file" variant="outline" onPress={() => uploadResult(item.row as Lab, 'file')} disabled={busyId === item.row.id} />
+                    </View>
+                  </View>
+                </View>
+              ) : null}
+              {next.filter((n) => !(item.kind === 'lab' && n.status === 'result_ready')).length > 0 ? (
                 <View style={styles.row}>
-                  {next.map((n) => (
+                  {next.filter((n) => !(item.kind === 'lab' && n.status === 'result_ready')).map((n) => (
                     <View key={n.status} style={{ flex: 1 }}>
                       <Button
                         label={n.label}

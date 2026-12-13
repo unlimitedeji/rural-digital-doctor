@@ -24,6 +24,8 @@ export default function Queue() {
   const [items, setItems] = useState<QueueItem[] | null>(null);
   const [name, setName] = useState('');
   const [accepting, setAccepting] = useState(false);
+  // Results patients or labs sent that this doctor has not opened yet, grouped by patient.
+  const [newResults, setNewResults] = useState<{ patientId: string; name: string; count: number; visitId: string | null }[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -43,6 +45,35 @@ export default function Queue() {
         setName(doctor.data?.display_name ?? '');
         setAccepting(doctor.data?.accepting_now ?? false);
         setItems((visits.data as unknown as QueueItem[] | null) ?? []);
+
+        const unseen = await supabase
+          .from('record_shares')
+          .select('record_id, records(patient_id, patient:profiles!records_patient_id_fkey(full_name))')
+          .eq('doctor_id', userId)
+          .is('seen_at', null);
+        const rows = (unseen.data as unknown as { records: { patient_id: string; patient: { full_name: string } | null } | null }[] | null) ?? [];
+        const byPatient = new Map<string, { patientId: string; name: string; count: number; visitId: string | null }>();
+        for (const row of rows) {
+          if (!row.records) continue;
+          const key = row.records.patient_id;
+          const cur = byPatient.get(key) ?? { patientId: key, name: row.records.patient?.full_name || 'A patient', count: 0, visitId: null };
+          cur.count += 1;
+          byPatient.set(key, cur);
+        }
+        if (byPatient.size) {
+          // Open each patient's latest visit with this doctor, where the results are listed.
+          const latest = await supabase
+            .from('appointments')
+            .select('id, patient_id, starts_at')
+            .eq('doctor_id', userId)
+            .in('patient_id', [...byPatient.keys()])
+            .order('starts_at', { ascending: false });
+          for (const a of (latest.data as { id: string; patient_id: string }[] | null) ?? []) {
+            const entry = byPatient.get(a.patient_id);
+            if (entry && !entry.visitId) entry.visitId = a.id;
+          }
+        }
+        if (active) setNewResults([...byPatient.values()]);
       })();
       return () => {
         active = false;
@@ -76,6 +107,27 @@ export default function Queue() {
                 <Text style={styles.signOutText}>Sign out</Text>
               </Pressable>
             </View>
+            {newResults.length > 0 ? (
+              <View style={styles.resultsCard} accessibilityLiveRegion="polite">
+                <Text style={styles.resultsTitle}>
+                  Results in · {newResults.reduce((n, r) => n + r.count, 0)} new
+                </Text>
+                {newResults.map((r) => (
+                  <Pressable
+                    key={r.patientId}
+                    accessibilityRole="button"
+                    disabled={!r.visitId}
+                    onPress={() => r.visitId && router.push({ pathname: '/doctor/visit/[id]', params: { id: r.visitId } })}
+                    style={styles.resultsRow}
+                  >
+                    <Text style={styles.resultsName}>{r.name}</Text>
+                    <Text style={styles.resultsCount}>
+                      {r.count} result{r.count > 1 ? 's' : ''} · Open
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
             <View style={[styles.onlineCard, accepting && styles.onlineCardOn]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.onlineLabel, accepting && { color: '#FFFFFF' }]}>
@@ -126,6 +178,11 @@ export default function Queue() {
 }
 
 const styles = StyleSheet.create({
+  resultsCard: { backgroundColor: colors.amberTint, borderRadius: radius.md, padding: 14, gap: 8 },
+  resultsTitle: { fontSize: 16, fontFamily: fonts.bold, color: colors.amberText },
+  resultsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
+  resultsName: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink, flex: 1 },
+  resultsCount: { fontSize: 14, fontFamily: fonts.bold, color: colors.brandDark },
   screen: { flex: 1, backgroundColor: colors.ground },
   list: { padding: 20, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },

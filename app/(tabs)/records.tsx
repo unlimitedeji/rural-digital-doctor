@@ -19,6 +19,8 @@ type RecordRow = {
   record_findings: { finding: string }[];
 };
 type DoctorOption = { id: string; display_name: string };
+/** A test a doctor ordered: a result attached to it goes straight to that doctor. */
+type LabOrder = { id: string; test_name: string; status: string; created_at: string };
 type Picked = { uri: string; name: string; mimeType: string };
 
 const KINDS: { id: Kind; label: string }[] = [
@@ -44,13 +46,15 @@ export default function Records() {
   const [notice, setNotice] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [reloads, setReloads] = useState(0);
+  const [orders, setOrders] = useState<LabOrder[]>([]);
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       if (!userId) return;
       let active = true;
       (async () => {
-        const [recs, visits] = await Promise.all([
+        const [recs, visits, labOrders] = await Promise.all([
           supabase
             .from('records')
             .select('id, kind, title, created_at, record_shares(doctor_id), record_findings(finding)')
@@ -58,9 +62,17 @@ export default function Records() {
             .order('created_at', { ascending: false }),
           // A result can be shared with any doctor the patient has a visit with.
           supabase.from('appointments').select('doctors(id, display_name)').eq('patient_id', userId),
+          supabase
+            .from('lab_orders')
+            .select('id, test_name, status, created_at')
+            .eq('patient_id', userId)
+            .neq('status', 'cancelled')
+            .order('created_at', { ascending: false })
+            .limit(12),
         ]);
         if (!active) return;
         setRecords((recs.data as unknown as RecordRow[] | null) ?? []);
+        setOrders((labOrders.data as LabOrder[] | null) ?? []);
         const seen = new Map<string, DoctorOption>();
         for (const row of (visits.data as unknown as { doctors: DoctorOption | null }[] | null) ?? []) {
           if (row.doctors) seen.set(row.doctors.id, row.doctors);
@@ -81,7 +93,12 @@ export default function Records() {
       // Create the record first so the file can be stored under its id, then attach the file path.
       const created = await supabase
         .from('records')
-        .insert({ patient_id: userId, kind, title: title.trim() || KINDS.find((k) => k.id === kind)!.label })
+        .insert({
+          patient_id: userId,
+          kind,
+          title: title.trim() || orders.find((o) => o.id === orderId)?.test_name || KINDS.find((k) => k.id === kind)!.label,
+          lab_order_id: orderId,
+        })
         .select('id')
         .single();
       if (created.error) throw created.error;
@@ -96,7 +113,8 @@ export default function Records() {
       const saved = await supabase.from('records').update({ storage_paths: [path] }).eq('id', recordId);
       if (saved.error) throw saved.error;
       setTitle('');
-      setNotice('Saved. Share it with your doctor so they can see it.');
+      setNotice(orderId ? 'Saved and sent to the doctor who ordered this test.' : 'Saved. Share it with your doctor so they can see it.');
+      setOrderId(null);
       setReloads((n) => n + 1);
     } catch {
       // TODO: keep failed uploads on the phone and retry when the network returns.
@@ -150,6 +168,24 @@ export default function Records() {
                 placeholderTextColor={colors.muted}
                 accessibilityLabel="Name of the result"
               />
+              {orders.length > 0 ? (
+                <View style={{ gap: 6 }}>
+                  <Text style={styles.meta}>Which test is this for? Your doctor gets it straight away.</Text>
+                  <View style={styles.kinds}>
+                    {orders.map((o) => (
+                      <Chip
+                        key={o.id}
+                        label={`${o.test_name} · ${new Date(o.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}`}
+                        selected={o.id === orderId}
+                        onPress={() => {
+                          setOrderId(o.id === orderId ? null : o.id);
+                          setKind('lab');
+                        }}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ) : null}
               <View style={styles.kinds}>
                 {KINDS.map((k) => (
                   <Chip key={k.id} label={k.label} selected={k.id === kind} onPress={() => setKind(k.id)} />
