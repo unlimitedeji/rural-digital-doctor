@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Chip, Loading, Message } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -209,7 +210,7 @@ export default function DoctorVisit() {
     setItems(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   }
 
-  if (loadError) return <Message text={loadError} />;
+  if (loadError) return <Message title="Couldn't open the visit" text={loadError} onAction={() => { setLoadError(null); load(); }} />;
   if (!visit) return <Loading />;
 
   const p = visit.patient;
@@ -253,7 +254,7 @@ export default function DoctorVisit() {
           <Text style={styles.meta}>The patient has not shared anything with you.</Text>
         ) : (
           records.map((r) => (
-            <Pressable key={r.id} accessibilityRole="button" onPress={() => openRecord(r)} style={styles.recordRow}>
+            <Tap key={r.id} accessibilityRole="button" onPress={() => openRecord(r)} style={styles.recordRow}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.recordTitle}>{r.title}</Text>
                 <Text style={styles.meta}>
@@ -265,7 +266,7 @@ export default function DoctorVisit() {
                 <Text style={styles.newBadge}>New</Text>
               ) : null}
               <Text style={styles.link}>View</Text>
-            </Pressable>
+            </Tap>
           ))
         )}
 
@@ -421,7 +422,7 @@ export default function DoctorVisit() {
             onChangeText={setFinding}
             multiline
             placeholder="Your finding. The patient will see it."
-            placeholderTextColor="#B8CCCB"
+            placeholderTextColor={colors.onNightSoft}
             accessibilityLabel="Your finding"
           />
           <View style={styles.row}>
@@ -454,7 +455,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     fontSize: 12,
     fontFamily: fonts.bold,
-    color: '#FFFFFF',
+    color: colors.onBrand,
     backgroundColor: colors.danger,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -478,7 +479,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 15,
@@ -495,10 +496,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },
-  viewer: { flex: 1, backgroundColor: '#0A1F22', padding: 16, gap: 12 },
-  viewerTitle: { fontSize: 18, fontFamily: fonts.semibold, color: '#FFFFFF' },
+  viewer: { flex: 1, backgroundColor: colors.night, padding: 16, gap: 12 },
+  viewerTitle: { fontSize: 18, fontFamily: fonts.semibold, color: colors.onBrand },
   viewerImageBox: { flex: 1, borderRadius: radius.lg, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   viewerImage: { width: '100%', height: '100%' },
-  viewerNote: { fontSize: 14, color: '#B8CCCB', textAlign: 'center', padding: 24, fontFamily: fonts.body },
-  viewerInput: { backgroundColor: '#143A3F', borderColor: '#3C6368', color: '#FFFFFF' },
+  viewerNote: { fontSize: 14, color: colors.onNightSoft, textAlign: 'center', padding: 24, fontFamily: fonts.body },
+  viewerInput: { backgroundColor: colors.nightRaised, borderColor: '#3C6368', color: colors.onBrand },
 });

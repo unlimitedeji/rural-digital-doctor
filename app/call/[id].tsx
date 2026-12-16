@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { openAppSettings } from '@/calls/permissions';
 import { useCall } from '@/calls/useCall';
@@ -113,9 +114,9 @@ export default function CallScreen() {
             onPress={actions.join}
             style={{ alignSelf: 'stretch' }}
           />
-          <Pressable accessibilityRole="button" onPress={exit} style={{ padding: 10 }}>
+          <Tap accessibilityRole="button" onPress={exit} style={{ padding: 10 }}>
             <Text style={styles.cancel}>Not now</Text>
-          </Pressable>
+          </Tap>
         </View>
       </Dark>
     );
@@ -146,7 +147,7 @@ export default function CallScreen() {
       <SafeAreaView style={styles.overlay} pointerEvents="box-none">
         <View style={styles.topBar}>
           <View style={styles.pill}>
-            <Ionicons name="lock-closed" size={12} color="#FFFFFF" />
+            <Ionicons name="lock-closed" size={12} color={colors.onBrand} />
             <Text style={styles.pillText}>Private · not recorded</Text>
           </View>
           {phase === 'connected' ? (
@@ -200,32 +201,32 @@ function Dark({ children }: { children: ReactNode }) {
 
 function Toggle({ on, icon, label, onPress }: { on: boolean; icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="switch"
       accessibilityState={{ checked: on }}
       accessibilityLabel={label}
       onPress={onPress}
       style={[styles.toggle, !on && styles.toggleOff]}
     >
-      <Ionicons name={icon} size={20} color={on ? '#FFFFFF' : colors.ink} />
+      <Ionicons name={icon} size={20} color={on ? colors.onBrand : colors.ink} />
       <Text style={[styles.toggleText, !on && { color: colors.ink }]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
 function Banner({ tone, text }: { tone: 'warn' | 'info'; text: string }) {
   return (
     <View style={[styles.banner, tone === 'warn' ? { backgroundColor: colors.amberTint } : { backgroundColor: 'rgba(0,0,0,0.55)' }]}>
-      <Text style={[styles.bannerText, { color: tone === 'warn' ? colors.amberText : '#FFFFFF' }]}>{text}</Text>
+      <Text style={[styles.bannerText, { color: tone === 'warn' ? colors.amberText : colors.onBrand }]}>{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  dark: { flex: 1, backgroundColor: '#0B1F22' },
+  dark: { flex: 1, backgroundColor: colors.night },
   lobby: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  lobbyTitle: { color: '#FFFFFF', fontSize: 22, fontFamily: fonts.display, textAlign: 'center' },
-  lobbyMeta: { color: '#C9D6D4', fontSize: 14, textAlign: 'center', fontFamily: fonts.body },
+  lobbyTitle: { color: colors.onBrand, fontSize: 22, fontFamily: fonts.display, textAlign: 'center' },
+  lobbyMeta: { color: colors.onNightSoft, fontSize: 14, textAlign: 'center', fontFamily: fonts.body },
   preview: { width: '100%', aspectRatio: 3 / 4, maxHeight: 380, borderRadius: 20 },
   lobbyToggles: { flexDirection: 'row', gap: 10 },
   toggle: {
@@ -237,9 +238,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 22,
   },
-  toggleOff: { backgroundColor: '#FFFFFF' },
-  toggleText: { color: '#FFFFFF', fontSize: 14, fontFamily: fonts.semibold },
-  cancel: { color: '#C9D6D4', fontSize: 15, fontFamily: fonts.body },
+  toggleOff: { backgroundColor: colors.onBrand },
+  toggleText: { color: colors.onBrand, fontSize: 14, fontFamily: fonts.semibold },
+  cancel: { color: colors.onNightSoft, fontSize: 15, fontFamily: fonts.body },
   self: { position: 'absolute', top: 100, right: 16, width: 104, height: 150, borderRadius: 14 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
   },
-  pillText: { color: '#FFFFFF', fontSize: 13, fontFamily: fonts.semibold },
+  pillText: { color: colors.onBrand, fontSize: 13, fontFamily: fonts.semibold },
   banner: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, marginHorizontal: 20 },
   bannerText: { fontSize: 14, fontFamily: fonts.semibold, textAlign: 'center' },
 });

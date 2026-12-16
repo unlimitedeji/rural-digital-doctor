@@ -1,7 +1,8 @@
 import * as Linking from 'expo-linking';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PasswordInput } from '@/components/PasswordInput';
 import { Button } from '@/components/ui';
@@ -128,11 +129,11 @@ export default function SignIn() {
             <Button label={creating ? 'Create account' : 'Sign in'} onPress={submit} busy={busy} />
             {googleReady ? <Button label="Continue with Google" variant="outline" onPress={google} disabled={busy} /> : null}
             {!creating ? (
-              <Pressable accessibilityRole="button" onPress={forgot} disabled={busy} style={styles.switch}>
+              <Tap accessibilityRole="button" onPress={forgot} disabled={busy} style={styles.switch}>
                 <Text style={styles.switchText}>Forgot password?</Text>
-              </Pressable>
+              </Tap>
             ) : null}
-            <Pressable
+            <Tap
               accessibilityRole="button"
               onPress={() => {
                 setCreating(!creating);
@@ -143,7 +144,7 @@ export default function SignIn() {
               <Text style={styles.switchText}>
                 {creating ? 'I already have an account' : 'New here? Create an account'}
               </Text>
-            </Pressable>
+            </Tap>
           </View>
 
           <View style={styles.providerCard}>
@@ -151,7 +152,7 @@ export default function SignIn() {
             <Text style={styles.providerText}>
               Create your account here, then send your licence details. We check them before you can see patients.
             </Text>
-            <Pressable
+            <Tap
               accessibilityRole="button"
               onPress={() => {
                 setCreating(true);
@@ -161,7 +162,7 @@ export default function SignIn() {
               style={styles.providerButton}
             >
               <Text style={styles.providerButtonText}>Join as a health worker or partner</Text>
-            </Pressable>
+            </Tap>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -198,7 +199,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 16,

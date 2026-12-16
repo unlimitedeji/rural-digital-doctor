@@ -111,8 +111,8 @@ export default function Schedule() {
                   value={!!h}
                   onValueChange={(on) => toggleDay(d.weekday, on)}
                   accessibilityLabel={`Available on ${d.label}`}
-                  trackColor={{ true: colors.brand, false: '#8A9A9C' }}
-                  thumbColor="#FFFFFF"
+                  trackColor={{ true: colors.brand, false: colors.track }}
+                  thumbColor={colors.onBrand}
                 />
               </View>
             );
@@ -166,5 +166,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   feeCard: { flex: 1, backgroundColor: colors.card, borderRadius: 14, padding: 12, gap: 2 },
   feeLabel: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
-  feeValue: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink },
+  feeValue: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink, fontVariant: ['tabular-nums'] },
 });

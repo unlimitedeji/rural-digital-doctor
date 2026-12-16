@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/ui';
@@ -115,9 +116,9 @@ export default function Home() {
       <ScrollView contentContainerStyle={styles.content}>
         {/* Greeting */}
         <Animated.View entering={rise(0)} style={styles.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => router.push('/profile')} style={styles.headerAvatar}>
+          <Tap accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => router.push('/profile')} style={styles.headerAvatar}>
             <Text style={styles.headerAvatarText}>{initials(profile?.full_name || 'You')}</Text>
-          </Pressable>
+          </Tap>
           <View style={{ flex: 1 }}>
             <Text style={styles.greeting}>
               {greeting()}
@@ -128,10 +129,10 @@ export default function Home() {
         </Animated.View>
 
         {!verified ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/verify')} style={styles.verifyBanner}>
+          <Tap accessibilityRole="button" onPress={() => router.push('/verify')} style={styles.verifyBanner}>
             <Text style={styles.verifyText}>Verify your identity</Text>
             <Ionicons name="arrow-forward" size={18} color={colors.amberText} />
-          </Pressable>
+          </Tap>
         ) : null}
 
         {/* Main call to action */}
@@ -143,10 +144,10 @@ export default function Home() {
               ? `${online.length} ${online.length === 1 ? 'doctor is' : 'doctors are'} online now`
               : 'Book a licensed doctor for a time that suits you'}
           </Text>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/doctors')} style={styles.heroButton}>
+          <Tap accessibilityRole="button" onPress={() => router.push('/doctors')} style={styles.heroButton}>
             <Text style={styles.heroButtonText}>See a doctor</Text>
             <Ionicons name="arrow-forward" size={18} color={colors.ink} />
-          </Pressable>
+          </Tap>
         </Animated.View>
 
         {/* Wallet */}
@@ -158,9 +159,9 @@ export default function Home() {
             <Text style={styles.muted}>Wallet</Text>
             <Text style={styles.walletAmount}>{balance == null ? '…' : naira(balance)}</Text>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/wallet')} style={styles.topUp}>
+          <Tap accessibilityRole="button" onPress={() => router.push('/wallet')} style={styles.topUp}>
             <Text style={styles.topUpText}>Top up</Text>
-          </Pressable>
+          </Tap>
         </Animated.View>
 
         {/* Quick actions */}
@@ -174,9 +175,9 @@ export default function Home() {
         {/* Upcoming visit */}
         <View style={styles.sectionRow}>
           <Text style={styles.section}>Upcoming visit</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/visits')} style={styles.seeAll}>
+          <Tap accessibilityRole="button" onPress={() => router.push('/visits')} style={styles.seeAll}>
             <Text style={styles.seeAllText}>See all</Text>
-          </Pressable>
+          </Tap>
         </View>
         {next ? (
           <View style={styles.nextCard}>
@@ -224,7 +225,7 @@ export default function Home() {
           <>
             <Text style={styles.section}>Online now</Text>
             {online.map((d) => (
-              <Pressable
+              <Tap
                 key={d.id}
                 accessibilityRole="button"
                 onPress={() => router.push({ pathname: '/doctors/[id]', params: { id: d.id } })}
@@ -236,13 +237,13 @@ export default function Home() {
                   <Text style={styles.muted}>{d.specialty}</Text>
                 </View>
                 <Text style={styles.fee}>{naira(d.fee_video_kobo)}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </>
         ) : null}
 
         {profile?.role === 'patient' ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/join')} style={styles.doctorRow}>
+          <Tap accessibilityRole="button" onPress={() => router.push('/join')} style={styles.doctorRow}>
             <View style={[styles.tileIcon, { backgroundColor: colors.brandTint }]}>
               <Ionicons name="medical" size={22} color={colors.brand} />
             </View>
@@ -251,7 +252,7 @@ export default function Home() {
               <Text style={styles.muted}>Apply to join LanDu</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-          </Pressable>
+          </Tap>
         ) : null}
 
       </ScrollView>
@@ -261,19 +262,19 @@ export default function Home() {
 
 function Tile({ icon, label, onPress, danger }: { icon: IconName; label: string; onPress: () => void; danger?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.tile, danger && styles.tileDanger]}>
-      <View style={[styles.tileIcon, { backgroundColor: danger ? '#FFFFFF' : colors.brandTint }]}>
+    <Tap accessibilityRole="button" onPress={onPress} style={[styles.tile, danger && styles.tileDanger]}>
+      <View style={[styles.tileIcon, { backgroundColor: danger ? colors.onBrand : colors.brandTint }]}>
         <Ionicons name={icon} size={24} color={danger ? colors.danger : colors.brand} />
       </View>
       <Text style={[styles.tileLabel, danger && { color: colors.danger }]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
 function EmptyCard({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name={icon} size={34} color="#9AABAD" />
+      <Ionicons name={icon} size={34} color={colors.field} />
       <Text style={styles.emptyText}>{text}</Text>
     </View>
   );
@@ -313,8 +314,8 @@ const styles = StyleSheet.create({
     borderWidth: 28,
     borderColor: 'rgba(255,255,255,0.08)',
   },
-  heroTitle: { fontSize: 24, fontFamily: fonts.display, color: '#FFFFFF' },
-  heroText: { fontSize: 14, color: '#CFE9E3', lineHeight: 20, fontFamily: fonts.body },
+  heroTitle: { fontSize: 24, fontFamily: fonts.display, color: colors.onBrand },
+  heroText: { fontSize: 14, color: colors.onBrandSoft, lineHeight: 20, fontFamily: fonts.body },
   heroButton: {
     alignSelf: 'flex-start',
     marginTop: 8,
@@ -328,9 +329,9 @@ const styles = StyleSheet.create({
   },
   heroButtonText: { fontSize: 16, fontFamily: fonts.bold, color: colors.ink },
   walletCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  walletAmount: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
+  walletAmount: { fontSize: 24, fontFamily: fonts.display, color: colors.ink, fontVariant: ['tabular-nums'] },
   topUp: { minHeight: 44, paddingHorizontal: 18, borderRadius: 14, backgroundColor: colors.brand, justifyContent: 'center' },
-  topUpText: { fontSize: 15, fontFamily: fonts.bold, color: '#FFFFFF' },
+  topUpText: { fontSize: 15, fontFamily: fonts.bold, color: colors.onBrand },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: {
     flexBasis: '47%',
@@ -343,7 +344,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  tileDanger: { backgroundColor: '#FBECEB', borderWidth: 1.5, borderColor: '#F2C4C0' },
+  tileDanger: { backgroundColor: colors.dangerTint, borderWidth: 1.5, borderColor: colors.dangerLine },
   tileIcon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tileLabel: { flex: 1, fontSize: 15, fontFamily: fonts.semibold, color: colors.ink, lineHeight: 20 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -351,18 +352,18 @@ const styles = StyleSheet.create({
   seeAll: { minHeight: 44, justifyContent: 'center' },
   seeAllText: { fontSize: 15, fontFamily: fonts.semibold, color: colors.brand },
   nextCard: { backgroundColor: colors.brand, borderRadius: radius.lg, padding: 16, gap: 10 },
-  nextLabel: { fontSize: 13, fontFamily: fonts.bold, color: colors.amber },
+  nextLabel: { fontSize: 13, fontFamily: fonts.bold, color: colors.amberTint },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  nextAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  nextAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.onBrand, alignItems: 'center', justifyContent: 'center' },
   nextAvatarText: { fontSize: 15, fontFamily: fonts.bold, color: colors.brand },
-  nextDoctor: { fontSize: 17, fontFamily: fonts.semibold, color: '#FFFFFF' },
-  nextMeta: { fontSize: 13, color: '#CFE9E3', fontFamily: fonts.body },
-  empty: { backgroundColor: '#E6ECEB', borderRadius: radius.lg, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  nextDoctor: { fontSize: 17, fontFamily: fonts.semibold, color: colors.onBrand },
+  nextMeta: { fontSize: 13, color: colors.onBrandSoft, fontFamily: fonts.body },
+  empty: { backgroundColor: colors.sunken, borderRadius: radius.lg, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14 },
   emptyText: { flex: 1, fontSize: 15, color: colors.muted, lineHeight: 21, fontFamily: fonts.body },
   medCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   medName: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
   muted: { fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.body },
   small: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
   doctorRow: { backgroundColor: colors.card, borderRadius: radius.md, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  fee: { fontSize: 14, fontFamily: fonts.bold, color: colors.ink },
+  fee: { fontSize: 14, fontFamily: fonts.bold, color: colors.ink, fontVariant: ['tabular-nums'] },
 });

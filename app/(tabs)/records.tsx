@@ -2,7 +2,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -220,9 +221,9 @@ export default function Records() {
               ) : (
                 <View style={{ gap: 8 }}>
                   {doctors.map((d) => (
-                    <Pressable key={d.id} accessibilityRole="button" onPress={() => share(item.id, d.id)} style={styles.doctorPick}>
+                    <Tap key={d.id} accessibilityRole="button" onPress={() => share(item.id, d.id)} style={styles.doctorPick}>
                       <Text style={styles.doctorPickText}>{d.display_name}</Text>
-                    </Pressable>
+                    </Tap>
                   ))}
                 </View>
               )
@@ -257,7 +258,7 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     paddingHorizontal: 14,
     fontSize: 15,
     color: colors.ink,

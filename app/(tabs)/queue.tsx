@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Switch, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FingerprintRow } from '@/components/FingerprintRow';
 import { Avatar, Button, Loading } from '@/components/ui';
@@ -103,9 +104,9 @@ export default function Queue() {
                 <Text style={styles.brand}>LanDu · for doctors</Text>
                 <Text style={styles.title}>{name || 'Doctor'}</Text>
               </View>
-              <Pressable accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.signOut}>
+              <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.signOut}>
                 <Text style={styles.signOutText}>Sign out</Text>
-              </Pressable>
+              </Tap>
             </View>
             {newResults.length > 0 ? (
               <View style={styles.resultsCard} accessibilityLiveRegion="polite">
@@ -113,7 +114,7 @@ export default function Queue() {
                   Results in · {newResults.reduce((n, r) => n + r.count, 0)} new
                 </Text>
                 {newResults.map((r) => (
-                  <Pressable
+                  <Tap
                     key={r.patientId}
                     accessibilityRole="button"
                     disabled={!r.visitId}
@@ -124,16 +125,16 @@ export default function Queue() {
                     <Text style={styles.resultsCount}>
                       {r.count} result{r.count > 1 ? 's' : ''} · Open
                     </Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
             ) : null}
             <View style={[styles.onlineCard, accepting && styles.onlineCardOn]}>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.onlineLabel, accepting && { color: '#FFFFFF' }]}>
+                <Text style={[styles.onlineLabel, accepting && { color: colors.onBrand }]}>
                   {accepting ? 'Taking patients now' : 'Not taking patients'}
                 </Text>
-                <Text style={[styles.onlineNote, accepting && { color: '#CFE9E3' }]}>
+                <Text style={[styles.onlineNote, accepting && { color: colors.onBrandSoft }]}>
                   {accepting ? 'You show as online to patients' : 'Booked visits still go ahead'}
                 </Text>
               </View>
@@ -141,8 +142,8 @@ export default function Queue() {
                 value={accepting}
                 onValueChange={toggleAccepting}
                 accessibilityLabel="Taking patients now"
-                trackColor={{ true: colors.amber, false: '#8A9A9C' }}
-                thumbColor="#FFFFFF"
+                trackColor={{ true: colors.amber, false: colors.track }}
+                thumbColor={colors.onBrand}
               />
             </View>
             <Text style={styles.section}>Booked visits</Text>
@@ -156,7 +157,7 @@ export default function Queue() {
           </View>
         }
         renderItem={({ item }) => (
-          <Pressable
+          <Tap
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/doctor/visit/[id]', params: { id: item.id } })}
             style={styles.card}
@@ -170,7 +171,7 @@ export default function Queue() {
               {item.reason ? <Text style={styles.meta}>{item.reason}</Text> : null}
             </View>
             <Text style={styles.status}>{item.status === 'in_progress' ? 'In progress' : 'Open'}</Text>
-          </Pressable>
+          </Tap>
         )}
       />
     </SafeAreaView>
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
   signOut: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   signOutText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.muted },
   onlineCard: {
-    backgroundColor: '#E3EAE8',
+    backgroundColor: colors.sunken,
     borderRadius: radius.md,
     padding: 16,
     flexDirection: 'row',

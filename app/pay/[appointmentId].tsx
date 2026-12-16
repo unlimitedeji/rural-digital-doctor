@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
   meta: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
-  fee: { fontSize: 18, fontFamily: fonts.bold, color: colors.ink },
+  fee: { fontSize: 18, fontFamily: fonts.bold, color: colors.ink, fontVariant: ['tabular-nums'] },
   heading: { fontSize: 14, fontFamily: fonts.semibold, color: colors.ink },
   safe: { backgroundColor: colors.brandTint, borderRadius: 14, padding: 12 },
   safeText: { fontSize: 13, lineHeight: 18, color: colors.brandDark, fontFamily: fonts.body },

@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -143,9 +144,9 @@ export default function Invites() {
         <Button label="Close" variant="outline" onPress={() => setOpen(null)} disabled={busy} style={{ flex: 1 }} />
       </View>
       {open !== 'new' ? (
-        <Pressable accessibilityRole="button" onPress={() => remove(open!)} style={{ alignSelf: 'center', padding: 8 }}>
+        <Tap accessibilityRole="button" onPress={() => remove(open!)} style={{ alignSelf: 'center', padding: 8 }}>
           <Text style={styles.removeText}>Remove from list</Text>
-        </Pressable>
+        </Tap>
       ) : null}
     </View>
   );
@@ -173,7 +174,7 @@ export default function Invites() {
           const missing = [!item.phone && 'phone', !item.email && 'email', !item.mdcn_number && 'MDCN number'].filter(Boolean);
           return (
             <View style={styles.card}>
-              <Pressable accessibilityRole="button" onPress={() => edit(item)} style={styles.cardHead}>
+              <Tap accessibilityRole="button" onPress={() => edit(item)} style={styles.cardHead}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.name}>{item.full_name}</Text>
                   {item.specialty ? <Text style={styles.meta}>{item.specialty}</Text> : null}
@@ -181,7 +182,7 @@ export default function Invites() {
                   {missing.length ? <Text style={styles.missing}>Still needed: {missing.join(', ')}</Text> : null}
                 </View>
                 <Text style={[styles.badge, { backgroundColor: p.bg, color: p.fg }]}>{p.label}</Text>
-              </Pressable>
+              </Tap>
               {open === item.id ? (
                 form
               ) : item.phone ? (
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontFamily: fonts.semibold, color: colors.ink },
   input: {
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     borderRadius: radius.sm,
     backgroundColor: colors.card,
     paddingHorizontal: 12,

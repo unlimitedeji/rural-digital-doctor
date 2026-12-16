@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     padding: 14,
     fontSize: 15,

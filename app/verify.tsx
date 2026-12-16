@@ -2,7 +2,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { Button, Card, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -121,16 +122,16 @@ export default function Verify() {
       />
 
       <Text style={styles.label}>Proof of address</Text>
-      <Pressable accessibilityRole="button" onPress={pickProof} style={styles.drop}>
+      <Tap accessibilityRole="button" onPress={pickProof} style={styles.drop}>
         <Text style={styles.dropText}>
           {proof ? `Chosen: ${proof.name}` : 'Tap to choose a utility bill, bank statement or community letter'}
         </Text>
-      </Pressable>
+      </Tap>
 
       <Text style={styles.label}>Clear selfie</Text>
-      <Pressable accessibilityRole="button" onPress={takeSelfie} style={styles.drop}>
+      <Tap accessibilityRole="button" onPress={takeSelfie} style={styles.drop}>
         <Text style={styles.dropText}>{selfie ? 'Selfie taken. Tap to retake' : 'Tap to take a photo'}</Text>
-      </Pressable>
+      </Tap>
 
       <Text style={styles.meta}>Only our verification team can see these documents.</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 15,

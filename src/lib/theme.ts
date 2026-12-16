@@ -11,7 +11,33 @@ export const colors = {
   amberTint: '#FCE9C8',
   amberText: '#7A4A00',
   danger: '#B3261E',
+  dangerTint: '#FBECEB',
+  dangerLine: '#F2C4C0',
+  /** Text and icons placed on the brand green or on dark call screens. */
+  onBrand: '#FFFFFF',
+  onBrandSoft: '#CFE9E3',
+  /** Borders of text boxes and other controls: at least 3:1 against white, so the box edge is visible. */
+  field: '#768A8C',
+  /** The off side of a switch: 3:1 against the page. */
+  track: '#6E8284',
+  /** Call and photo-viewer screens. */
+  night: '#0B1F22',
+  nightRaised: '#143A3F',
+  onNight: '#FFFFFF',
+  onNightSoft: '#C9D6D4',
+  success: '#1E7A46',
+  /** Grouped sections and placeholders sit slightly below the page. */
+  sunken: '#E6ECEB',
 };
+
+/** One spacing rhythm on a 4-point grid: tight pairs, groups, sections and screens. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+
+/** Icon sizes, so icons at the same level always match. */
+export const icon = { sm: 18, md: 22, lg: 26 };
+
+/** Figures that line up and don't jump as they change: money, codes and timers. */
+export const tabular = { fontVariant: ['tabular-nums' as const] };
 
 export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 
@@ -38,6 +64,11 @@ export const motion = {
   stagger: 30,
   spring: { damping: 18, stiffness: 220, mass: 0.9 },
   softSpring: { damping: 22, stiffness: 160 },
+  /** Press feedback: dims and shrinks slightly within 100 ms, lets go a little slower. */
+  pressIn: 90,
+  pressOut: 160,
+  pressedScale: 0.97,
+  pressedOpacity: 0.82,
 };
 
 export type VisitMode = 'video' | 'audio' | 'clinic';

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { Avatar, Button, Card, Loading, Message } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { colors, formatWhen, modeLabels, naira, radius, type VisitMode, fonts } from '@/lib/theme';
@@ -97,7 +98,7 @@ export default function VisitDetail() {
     else await load();
   }
 
-  if (error) return <Message text={error} />;
+  if (error) return <Message title="Couldn't open the visit" text={error} onAction={() => { setError(null); load(); }} />;
   if (!visit) return <Loading />;
 
   const doctorName = visit.doctors?.display_name ?? 'Your doctor';
@@ -135,10 +136,10 @@ export default function VisitDetail() {
           </Text>
         ) : (
           options.map((p) => (
-            <Pressable key={p.id} accessibilityRole="button" disabled={busy} onPress={() => send(p.id)} style={styles.option}>
+            <Tap key={p.id} accessibilityRole="button" disabled={busy} onPress={() => send(p.id)} style={styles.option}>
               <Text style={styles.optionName}>{p.name}</Text>
               <Text style={styles.meta}>{[p.address, p.town, p.state].filter(Boolean).join(', ')}</Text>
-            </Pressable>
+            </Tap>
           ))
         )}
         <Button label="Cancel" variant="outline" onPress={() => setPicking(null)} />

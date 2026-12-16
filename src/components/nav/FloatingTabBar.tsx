@@ -125,7 +125,7 @@ function TabButton({
       <Animated.View style={iconStyle}>
         <Ionicons name={(focused ? icon : `${icon}-outline`) as IconName} size={23} color={focused ? colors.brandDark : colors.ink} />
       </Animated.View>
-      <Animated.Text numberOfLines={1} style={[styles.label, focused && styles.labelOn, labelStyle]}>
+      <Animated.Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, focused && styles.labelOn, labelStyle]}>
         {label}
       </Animated.Text>
     </Pressable>

@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     paddingHorizontal: 14,
     fontSize: 18,
     color: colors.ink,

@@ -237,5 +237,5 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
   },
   small: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
-  fee: { fontSize: 20, fontFamily: fonts.bold, color: colors.ink },
+  fee: { fontSize: 20, fontFamily: fonts.bold, color: colors.ink, fontVariant: ['tabular-nums'] },
 });

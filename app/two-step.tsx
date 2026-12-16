@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     fontSize: 28,
     letterSpacing: 8,

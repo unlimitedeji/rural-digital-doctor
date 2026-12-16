@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
@@ -146,9 +147,9 @@ function Header({ icon, title, note, onPress, flat }: { icon: IconName; title: s
   );
   const style = [styles.header, flat && { marginTop: 10 }];
   return onPress ? (
-    <Pressable accessibilityRole="button" onPress={onPress} style={style}>
+    <Tap accessibilityRole="button" onPress={onPress} style={style}>
       {body}
-    </Pressable>
+    </Tap>
   ) : (
     <View style={style}>{body}</View>
   );
@@ -172,14 +173,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ground },
   content: { padding: 20, gap: 16, paddingBottom: 32 },
   title: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
-  group: { backgroundColor: '#E6ECEB', borderRadius: 24, padding: 12 },
+  group: { backgroundColor: colors.sunken, borderRadius: 24, padding: 12 },
   groupNote: { fontSize: 14, color: colors.muted, lineHeight: 20, padding: 12, fontFamily: fonts.body },
   header: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
   headerIcon: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 17, fontFamily: fonts.bold, color: colors.ink },
   headerNote: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 8, paddingVertical: 12 },
-  itemLine: { borderBottomWidth: 1, borderBottomColor: '#D7E0DE' },
+  itemLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
   itemIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   itemLabel: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
   itemValue: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },

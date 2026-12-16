@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
@@ -69,25 +70,25 @@ export default function Profile() {
         </View>
 
         {!verified && !pending ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/verify')} style={styles.verifyCard}>
+          <Tap accessibilityRole="button" onPress={() => router.push('/verify')} style={styles.verifyCard}>
             <View style={{ flex: 1 }}>
               <Text style={styles.verifyTitle}>Verify your identity</Text>
               <Text style={styles.verifyText}>It helps keep your care safe. Takes a minute.</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.amberText} />
-          </Pressable>
+          </Tap>
         ) : null}
 
         <View style={styles.walletCard}>
           <Text style={styles.walletLabel}>Wallet balance</Text>
-          <Pressable
+          <Tap
             accessibilityRole="button"
             accessibilityLabel={showBalance ? 'Hide balance' : 'Show balance'}
             onPress={() => setShowBalance(!showBalance)}
             style={styles.eye}
           >
             <Ionicons name={showBalance ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.muted} />
-          </Pressable>
+          </Tap>
           <Text style={styles.walletAmount}>{showBalance ? (balance == null ? '…' : naira(balance)) : '₦ ••••'}</Text>
         </View>
 
@@ -107,9 +108,9 @@ export default function Profile() {
 
         <FingerprintRow />
 
-        <Pressable accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.logout}>
+        <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.logout}>
           <Text style={styles.logoutText}>Log out</Text>
-        </Pressable>
+        </Tap>
       </Animated.ScrollView>
     </SafeAreaView>
   );
@@ -117,24 +118,24 @@ export default function Profile() {
 
 function Quick({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.quick}>
+    <Tap accessibilityRole="button" onPress={onPress} style={styles.quick}>
       <View style={styles.quickIcon}>
         <Ionicons name={icon} size={26} color={colors.brand} />
       </View>
       <Text style={styles.quickLabel}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
 function Row({ icon, label, onPress, last }: { icon: IconName; label: string; onPress: () => void; last?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.row, !last && styles.rowLine]}>
+    <Tap accessibilityRole="button" onPress={onPress} style={[styles.row, !last && styles.rowLine]}>
       <View style={styles.rowIcon}>
         <Ionicons name={icon} size={22} color={colors.brand} />
       </View>
       <Text style={styles.rowLabel}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 16, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 30, fontFamily: fonts.display, color: '#FFFFFF' },
+  avatarText: { fontSize: 30, fontFamily: fonts.display, color: colors.onBrand },
   name: { fontSize: 24, fontFamily: fonts.display, color: colors.ink },
   badge: {
     alignSelf: 'flex-start',
@@ -171,22 +172,22 @@ const styles = StyleSheet.create({
   walletCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 4 },
   walletLabel: { fontSize: 15, color: colors.ink, fontFamily: fonts.body },
   eye: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  walletAmount: { flex: 1, textAlign: 'right', fontSize: 20, fontFamily: fonts.bold, color: colors.ink },
+  walletAmount: { flex: 1, textAlign: 'right', fontSize: 20, fontFamily: fonts.bold, color: colors.ink, fontVariant: ['tabular-nums'] },
   quickRow: { flexDirection: 'row', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14 },
   quick: { flex: 1, alignItems: 'center', gap: 8, minHeight: 88 },
   quickIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
   quickLabel: { fontSize: 13, fontFamily: fonts.semibold, color: colors.ink, textAlign: 'center' },
   list: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 14 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  rowLine: { borderBottomWidth: 1, borderBottomColor: '#E8EEEC' },
+  rowLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' },
   rowLabel: { flex: 1, fontSize: 16, fontFamily: fonts.semibold, color: colors.ink },
   logout: {
     minHeight: 56,
     borderRadius: radius.lg,
     borderWidth: 1.5,
-    borderColor: '#F2C4C0',
-    backgroundColor: '#FBECEB',
+    borderColor: colors.dangerLine,
+    backgroundColor: colors.dangerTint,
     alignItems: 'center',
     justifyContent: 'center',
   },

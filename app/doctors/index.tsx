@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { Avatar, Loading, Message } from '@/components/ui';
 import { providerLabel } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
@@ -61,7 +62,7 @@ export default function Doctors() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={<Text style={styles.empty}>No doctors found.</Text>}
         renderItem={({ item }) => (
-          <Pressable
+          <Tap
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/doctors/[id]', params: { id: item.id } })}
             style={styles.card}
@@ -85,7 +86,7 @@ export default function Doctors() {
               <Text style={styles.small}>Speaks {item.languages.join(', ')}</Text>
               {item.accepting_now ? <Text style={styles.online}>Online now</Text> : null}
             </View>
-          </Pressable>
+          </Tap>
         )}
       />
     </View>
@@ -113,13 +114,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: '#E8EEEC',
+    borderTopColor: colors.line,
     paddingTop: 10,
     gap: 8,
   },
   name: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
   meta: { fontSize: 13, color: colors.muted, fontFamily: fonts.body },
-  fee: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink },
+  fee: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink, fontVariant: ['tabular-nums'] },
   small: { fontSize: 12, color: colors.muted, fontFamily: fonts.body },
   online: { fontSize: 12, fontFamily: fonts.bold, color: colors.brand },
 });

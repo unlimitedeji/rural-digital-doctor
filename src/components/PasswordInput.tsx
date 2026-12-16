@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { colors, radius, fonts } from '@/lib/theme';
 
 /** A password box with a Show / Hide button, so people can check what they typed. */
@@ -24,7 +25,7 @@ export function PasswordInput({
         autoCorrect={false}
         accessibilityLabel={label}
       />
-      <Pressable
+      <Tap
         accessibilityRole="button"
         accessibilityLabel={visible ? 'Hide password' : 'Show password'}
         onPress={() => setVisible(!visible)}
@@ -32,7 +33,7 @@ export function PasswordInput({
         hitSlop={8}
       >
         <Text style={styles.toggleText}>{visible ? 'Hide' : 'Show'}</Text>
-      </Pressable>
+      </Tap>
     </View>
   );
 }
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     flexDirection: 'row',
     alignItems: 'center',

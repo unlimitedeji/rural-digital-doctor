@@ -2,7 +2,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FingerprintRow } from '@/components/FingerprintRow';
 import { Button, Loading } from '@/components/ui';
@@ -168,9 +169,9 @@ export default function Orders() {
                 <Text style={styles.brand}>LanDu · partner</Text>
                 <Text style={styles.title}>{partner?.name ?? 'Orders'}</Text>
               </View>
-              <Pressable accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.signOut}>
+              <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.signOut}>
                 <Text style={styles.signOutText}>Sign out</Text>
-              </Pressable>
+              </Tap>
             </View>
             {!partner ? <Text style={styles.meta}>Your account is not linked to a pharmacy or lab yet.</Text> : null}
             <View style={styles.row}>

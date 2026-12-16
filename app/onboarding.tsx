@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Chip } from '@/components/ui';
+import { Button, Chip, TickBox } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { CONSENT_VERSION, LANGUAGES } from '@/lib/catalog';
 import { useProfile } from '@/lib/profile';
@@ -114,25 +115,25 @@ export default function Onboarding() {
             only when you share it. A pharmacy or lab sees only the order you send to it. Family who pay for your care
             see receipts, not your health details.
           </Text>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/privacy')} style={styles.linkRow}>
+          <Tap accessibilityRole="link" onPress={() => router.push('/privacy')} style={styles.linkRow}>
             <Text style={styles.link}>Read the full privacy notice</Text>
-          </Pressable>
-          <Pressable
+          </Tap>
+          <Tap
             accessibilityRole="checkbox"
             accessibilityState={{ checked: agreed }}
             onPress={() => setAgreed(!agreed)}
             style={styles.checkRow}
           >
-            <View style={[styles.box, agreed && styles.boxOn]}>{agreed ? <Text style={styles.tick}>✓</Text> : null}</View>
+            <TickBox checked={agreed} />
             <Text style={styles.checkText}>I agree to the privacy notice and to LanDu storing my health information.</Text>
-          </Pressable>
+          </Tap>
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button label="Continue" onPress={save} busy={busy} />
-        <Pressable accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.linkRow}>
+        <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.linkRow}>
           <Text style={[styles.link, { color: colors.muted }]}>Sign out</Text>
-        </Pressable>
+        </Tap>
       </ScrollView>
     </SafeAreaView>
   );
@@ -178,7 +179,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     paddingHorizontal: 14,
     fontSize: 16,
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxOn: { backgroundColor: colors.brand },
-  tick: { color: '#FFFFFF', fontFamily: fonts.bold },
+  tick: { color: colors.onBrand, fontFamily: fonts.bold },
   checkText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink, fontFamily: fonts.body },
   error: { fontSize: 14, color: colors.danger, lineHeight: 20, fontFamily: fonts.body },
 });

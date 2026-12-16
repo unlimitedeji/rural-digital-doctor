@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import { colors, fonts } from '@/lib/theme';
 
 type Props = {
@@ -41,10 +42,10 @@ export function CallControls(p: Props) {
         ) : null}
         <Control icon="chatbubble-ellipses" label="Chat" badge={p.unread} onPress={p.onChat} />
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Leave call" onPress={p.onLeave} style={styles.leave}>
-        <Ionicons name="call" size={24} color="#FFFFFF" style={{ transform: [{ rotate: '135deg' }] }} />
+      <Tap accessibilityRole="button" accessibilityLabel="Leave call" onPress={p.onLeave} style={styles.leave}>
+        <Ionicons name="call" size={24} color={colors.onBrand} style={{ transform: [{ rotate: '135deg' }] }} />
         <Text style={styles.leaveText}>Leave</Text>
-      </Pressable>
+      </Tap>
     </View>
   );
 }
@@ -65,7 +66,7 @@ function Control({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityLabel={badge ? `${label}, ${badge} new` : label}
       accessibilityState={{ selected: !!active, disabled: !!disabled }}
@@ -74,7 +75,7 @@ function Control({
       style={[styles.control, disabled && { opacity: 0.4 }]}
     >
       <View style={[styles.circle, active && styles.circleActive]}>
-        <Ionicons name={icon} size={22} color={active ? colors.ink : '#FFFFFF'} />
+        <Ionicons name={icon} size={22} color={active ? colors.ink : colors.onBrand} />
         {badge ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
@@ -82,7 +83,7 @@ function Control({
         ) : null}
       </View>
       <Text style={styles.label}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -91,10 +92,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },
   control: { alignItems: 'center', gap: 5, width: 60 },
   circle: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  circleActive: { backgroundColor: '#FFFFFF' },
-  label: { color: '#FFFFFF', fontSize: 11, textAlign: 'center', fontFamily: fonts.body },
+  circleActive: { backgroundColor: colors.onBrand },
+  label: { color: colors.onBrand, fontSize: 11, textAlign: 'center', fontFamily: fonts.body },
   badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.amber, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   badgeText: { color: colors.ink, fontSize: 11, fontFamily: fonts.bold },
   leave: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.danger, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 30 },
-  leaveText: { color: '#FFFFFF', fontSize: 16, fontFamily: fonts.bold },
+  leaveText: { color: colors.onBrand, fontSize: 16, fontFamily: fonts.bold },
 });

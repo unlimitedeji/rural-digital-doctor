@@ -68,7 +68,7 @@ export default function Visits() {
     }, [session?.user.id, reloads]),
   );
 
-  if (error) return <Message text={error} />;
+  if (error) return <Message title="Couldn't load visits" text={error} onAction={() => { setError(null); setReloads((n) => n + 1); }} />;
   if (!visits) return <Loading />;
 
   return (

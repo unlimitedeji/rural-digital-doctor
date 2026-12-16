@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
 import type { ChatMessage } from '@/calls/useCallChat';
 import { colors, radius, fonts } from '@/lib/theme';
 
@@ -35,9 +36,9 @@ export function ChatPanel({
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.sheet}>
       <View style={styles.head}>
         <Text style={styles.title}>Chat with {otherName}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close chat" onPress={onClose} hitSlop={12}>
+        <Tap accessibilityRole="button" accessibilityLabel="Close chat" onPress={onClose} hitSlop={12}>
           <Ionicons name="close" size={26} color={colors.ink} />
-        </Pressable>
+        </Tap>
       </View>
       <Text style={styles.note}>Saved with this visit. Only you and {otherName} can see it.</Text>
       <FlatList
@@ -51,8 +52,8 @@ export function ChatPanel({
           const mine = item.sender_id === myId;
           return (
             <View style={[styles.bubble, mine ? styles.mine : styles.theirs, item.pending && { opacity: 0.6 }]}>
-              <Text selectable style={[styles.body, mine && { color: '#FFFFFF' }]}>{item.body}</Text>
-              <Text style={[styles.time, mine && { color: '#DDEFEA' }]}>
+              <Text selectable style={[styles.body, mine && { color: colors.onBrand }]}>{item.body}</Text>
+              <Text style={[styles.time, mine && { color: colors.brandTint }]}>
                 {item.pending ? 'Sending…' : new Date(item.created_at).toLocaleTimeString('en-NG', { hour: 'numeric', minute: '2-digit' })}
               </Text>
             </View>
@@ -71,9 +72,9 @@ export function ChatPanel({
           maxLength={1000}
           accessibilityLabel="Message"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={send} style={styles.send} disabled={!text.trim()}>
-          <Ionicons name="send" size={20} color="#FFFFFF" />
-        </Pressable>
+        <Tap accessibilityRole="button" accessibilityLabel="Send" onPress={send} style={styles.send} disabled={!text.trim()}>
+          <Ionicons name="send" size={20} color={colors.onBrand} />
+        </Tap>
       </View>
     </KeyboardAvoidingView>
   );
@@ -92,6 +93,6 @@ const styles = StyleSheet.create({
   time: { fontSize: 11, color: colors.muted, marginTop: 2, alignSelf: 'flex-end', fontFamily: fonts.body },
   error: { color: colors.danger, fontSize: 13, paddingHorizontal: 16, fontFamily: fonts.body },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: colors.line },
-  input: { flex: 1, minHeight: 44, maxHeight: 110, borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.ink, fontFamily: fonts.body },
+  input: { flex: 1, minHeight: 44, maxHeight: 110, borderWidth: 1.5, borderColor: colors.field, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.ink, fontFamily: fonts.body },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
 });

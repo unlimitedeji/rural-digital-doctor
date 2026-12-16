@@ -21,8 +21,8 @@ export function FingerprintRow() {
           value={enabled}
           onValueChange={async (value) => setError(await setEnabled(value))}
           accessibilityLabel="Fingerprint lock"
-          trackColor={{ true: colors.brand, false: '#8A9A9C' }}
-          thumbColor="#FFFFFF"
+          trackColor={{ true: colors.brand, false: colors.track }}
+          thumbColor={colors.onBrand}
         />
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Button, Card, Chip, Loading } from '@/components/ui';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/components/Tap';
+import { Button, Card, Chip, Loading, TickBox } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { LANGUAGES, PARTNER_KINDS, PROVIDER_TYPES, type ProviderType } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
@@ -191,17 +192,17 @@ export default function Join() {
         </>
       ) : null}
 
-      <Pressable
+      <Tap
         accessibilityRole="checkbox"
         accessibilityState={{ checked: consent }}
         onPress={() => setConsent(!consent)}
         style={styles.checkRow}
       >
-        <View style={[styles.box, consent && styles.boxOn]}>{consent ? <Text style={styles.tick}>✓</Text> : null}</View>
+        <TickBox checked={consent} />
         <Text style={styles.checkText}>
           I confirm these details are true and allow LanDu to check my licence with the {body}.
         </Text>
-      </Pressable>
+      </Tap>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Button label="Send application" onPress={submit} busy={busy} />
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.field,
     backgroundColor: colors.card,
     paddingHorizontal: 12,
     fontSize: 15,
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
   checkRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: 44, marginTop: 4 },
   box: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: colors.brand },
-  tick: { color: '#FFFFFF', fontFamily: fonts.bold },
+  tick: { color: colors.onBrand, fontFamily: fonts.bold },
   checkText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink, fontFamily: fonts.body },
   error: { fontSize: 14, color: colors.danger, lineHeight: 20, fontFamily: fonts.body },
 });
