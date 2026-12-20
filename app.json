@@ -23,6 +23,13 @@
           "faceIDPermission": "LanDu uses Face ID to keep your health records private."
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B6B5C",
+          "defaultChannel": "updates"
+        }
+      ],
       "./plugins/withSlimAndroid"
     ],
     "android": {

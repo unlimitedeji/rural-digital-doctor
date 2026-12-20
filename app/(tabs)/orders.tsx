@@ -4,6 +4,8 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Tap } from '@/components/Tap';
+import { UpdatesBell } from '@/components/UpdatesBell';
+import { signOut } from '@/lib/push';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FingerprintRow } from '@/components/FingerprintRow';
 import { Button, Loading } from '@/components/ui';
@@ -169,7 +171,8 @@ export default function Orders() {
                 <Text style={styles.brand}>LanDu · partner</Text>
                 <Text style={styles.title}>{partner?.name ?? 'Orders'}</Text>
               </View>
-              <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.signOut}>
+              <UpdatesBell />
+              <Tap accessibilityRole="button" onPress={() => signOut()} style={styles.signOut}>
                 <Text style={styles.signOutText}>Sign out</Text>
               </Tap>
             </View>

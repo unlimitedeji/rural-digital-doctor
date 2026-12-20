@@ -3,6 +3,7 @@ import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Tap } from '@/components/Tap';
+import { UpdatesBell } from '@/components/UpdatesBell';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/ui';
@@ -126,6 +127,7 @@ export default function Home() {
             </Text>
             <Text style={styles.question}>How do you feel today?</Text>
           </View>
+          <UpdatesBell />
         </Animated.View>
 
         {!verified ? (

@@ -3,6 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, type ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from '@/components/Tap';
+import { signOut } from '@/lib/push';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompactBar, LargeTitle, useCollapsingTitle } from '@/components/nav/CollapsingTitle';
@@ -108,7 +109,7 @@ export default function Profile() {
 
         <FingerprintRow />
 
-        <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.logout}>
+        <Tap accessibilityRole="button" onPress={() => signOut()} style={styles.logout}>
           <Text style={styles.logoutText}>Log out</Text>
         </Tap>
       </Animated.ScrollView>

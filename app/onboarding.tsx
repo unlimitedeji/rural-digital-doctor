@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Tap } from '@/components/Tap';
+import { signOut } from '@/lib/push';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, TickBox } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -131,7 +132,7 @@ export default function Onboarding() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button label="Continue" onPress={save} busy={busy} />
-        <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.linkRow}>
+        <Tap accessibilityRole="button" onPress={() => signOut()} style={styles.linkRow}>
           <Text style={[styles.link, { color: colors.muted }]}>Sign out</Text>
         </Tap>
       </ScrollView>

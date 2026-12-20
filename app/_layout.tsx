@@ -3,13 +3,14 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import * as Notifications from 'expo-notifications';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, Loading } from '@/components/ui';
 import { AuthProvider, needsCode, useAuth } from '@/lib/auth';
 import { LockProvider, useLock } from '@/lib/lock';
 import { ProfileProvider, useProfile } from '@/lib/profile';
-import { supabase } from '@/lib/supabase';
+import { registerThisPhone, rememberTapped, signOut, takeTapped } from '@/lib/push';
 import { colors, fonts } from '@/lib/theme';
 
 function Gate() {
@@ -45,6 +46,28 @@ function Gate() {
     if (!profile.consent_at && !exempt) router.replace('/onboarding');
   }, [session, profile, profileLoading, segments, router]);
 
+  // Private notifications: link this phone once the person is fully signed in and unlocked.
+  const ready = !!session && !needsCode(aal) && !mustUnlock && !!profile?.consent_at;
+  const registeredFor = useRef<string | null>(null);
+  useEffect(() => {
+    const uid = session?.user.id ?? null;
+    if (!ready || !uid || registeredFor.current === uid) return;
+    registeredFor.current = uid;
+    registerThisPhone();
+  }, [ready, session?.user.id]);
+
+  // A tapped notification only carries a reference. It opens Updates after sign-in and unlock,
+  // never before, so the details are always behind the person's own sign-in.
+  const tapped = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (tapped) rememberTapped(tapped.notification.request.content.data?.ref);
+  }, [tapped]);
+  useEffect(() => {
+    if (!ready || segments[0] === 'onboarding') return;
+    const ref = takeTapped();
+    if (ref) router.push({ pathname: '/updates', params: { ref } });
+  }, [ready, tapped, segments, router]);
+
   if (loading || !lock.ready) return <Loading />;
 
   if (mustUnlock) {
@@ -54,7 +77,7 @@ function Gate() {
         <Text style={lockStyles.title}>Locked</Text>
         <Text style={lockStyles.note}>Use your fingerprint to open your health records.</Text>
         <Button label="Unlock" onPress={() => lock.unlock()} style={{ alignSelf: 'stretch' }} />
-        <Button label="Sign out" variant="outline" onPress={() => supabase.auth.signOut()} style={{ alignSelf: 'stretch' }} />
+        <Button label="Sign out" variant="outline" onPress={() => signOut()} style={{ alignSelf: 'stretch' }} />
       </View>
     );
   }
@@ -81,6 +104,7 @@ function Gate() {
       <Stack.Screen name="privacy" options={{ title: 'Privacy notice' }} />
       <Stack.Screen name="two-step" options={{ title: 'Two-step sign-in' }} />
       <Stack.Screen name="invites" options={{ title: 'Invited doctors' }} />
+      <Stack.Screen name="updates" options={{ title: 'Updates' }} />
       <Stack.Screen name="call/[id]" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="delete-account" options={{ title: 'Delete my account' }} />
       <Stack.Screen name="join" options={{ title: 'Join as a provider' }} />

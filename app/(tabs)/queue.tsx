@@ -2,6 +2,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Switch, Text, View } from 'react-native';
 import { Tap } from '@/components/Tap';
+import { UpdatesBell } from '@/components/UpdatesBell';
+import { signOut } from '@/lib/push';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FingerprintRow } from '@/components/FingerprintRow';
 import { Avatar, Button, Loading } from '@/components/ui';
@@ -104,7 +106,8 @@ export default function Queue() {
                 <Text style={styles.brand}>LanDu · for doctors</Text>
                 <Text style={styles.title}>{name || 'Doctor'}</Text>
               </View>
-              <Tap accessibilityRole="button" onPress={() => supabase.auth.signOut()} style={styles.signOut}>
+              <UpdatesBell />
+              <Tap accessibilityRole="button" onPress={() => signOut()} style={styles.signOut}>
                 <Text style={styles.signOutText}>Sign out</Text>
               </Tap>
             </View>

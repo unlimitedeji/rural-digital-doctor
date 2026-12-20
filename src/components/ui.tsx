@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   buttonPrimary: { backgroundColor: colors.brand },
   buttonOutline: { backgroundColor: colors.card, borderWidth: 1.5 },
   buttonDisabled: { opacity: 0.45 },
-  buttonText: { fontSize: 16, fontFamily: fonts.semibold },
+  buttonText: { fontSize: 16, fontFamily: fonts.semibold, textAlign: 'center' },
   chip: {
     minHeight: 48,
     paddingHorizontal: space.md,

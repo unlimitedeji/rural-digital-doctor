@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { signOut } from '@/lib/push';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Loading } from '@/components/ui';
 import { needsCode, useAuth } from '@/lib/auth';
@@ -102,7 +103,7 @@ export default function TwoStep() {
             <Text style={styles.note}>Open your authenticator app and type the 6-digit code for LanDu.</Text>
             <CodeInput value={code} onChange={setCode} />
             <Button label="Continue" onPress={() => check(factor!.id)} busy={busy} />
-            <Button label="Sign out" variant="outline" onPress={() => supabase.auth.signOut()} />
+            <Button label="Sign out" variant="outline" onPress={() => signOut()} />
           </>
         ) : setup ? (
           <>
