@@ -1,6 +1,6 @@
 import 'react-native-url-polyfill/auto';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { secureSessionStorage } from './secureSession';
 
 // Public values: the publishable key is designed to ship inside the app.
 export const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'https://nspcfsujugrfagievcos.supabase.co';
@@ -8,7 +8,8 @@ export const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? 'sb_publishab
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
-    storage: AsyncStorage,
+    // Encrypted at rest; the key is in the phone's secure hardware store.
+    storage: secureSessionStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
