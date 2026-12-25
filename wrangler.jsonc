@@ -1,0 +1,11 @@
+{
+  // Deploys the ADMIN WEBSITE (admin/) to Cloudflare from the repository root.
+  // Cloudflare build command: cd admin && npm ci && npm run build
+  // The phone app is built by Expo (EAS) and ignores this file.
+  "name": "landu-admin",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./admin/dist",
+    "not_found_handling": "single-page-application"
+  }
+}
