@@ -26,6 +26,8 @@ export const colors = {
   onNight: '#FFFFFF',
   onNightSoft: '#C9D6D4',
   success: '#1E7A46',
+  /** The 'Online' dot on the dark hub header. */
+  online: '#3DDC97',
   /** Grouped sections and placeholders sit slightly below the page. */
   sunken: '#E6ECEB',
 };

@@ -117,6 +117,13 @@ function Gate() {
       <Stack.Screen name="pay/[appointmentId]" options={{ title: 'Pay for your visit' }} />
       <Stack.Screen name="visit/[id]" options={{ title: 'Visit summary' }} />
       <Stack.Screen name="doctor/visit/[id]" options={{ title: 'Patient visit' }} />
+      <Stack.Screen name="checkin-code" options={{ title: 'Check in at a health hub' }} />
+      <Stack.Screen name="hub/checkin" options={{ title: 'Find patient' }} />
+      <Stack.Screen name="hub/register" options={{ title: 'Register patient' }} />
+      <Stack.Screen name="hub/vitals" options={{ title: 'Record vital signs' }} />
+      <Stack.Screen name="hub/consult" options={{ title: 'Start consultation' }} />
+      <Stack.Screen name="hub/results" options={{ title: 'Upload test results' }} />
+      <Stack.Screen name="hub/receipts" options={{ title: 'Payment and receipts' }} />
     </Stack>
   );
 }

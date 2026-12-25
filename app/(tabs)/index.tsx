@@ -109,6 +109,7 @@ export default function Home() {
   // Health workers and partners have their own screens.
   if (profile?.role === 'doctor') return <Redirect href="/queue" />;
   if (profile?.role === 'partner') return <Redirect href="/orders" />;
+  if (profile?.role === 'kiosk') return <Redirect href="/hub" />;
 
   const firstName = (profile?.full_name ?? '').trim().split(/\s+/)[0] ?? '';
 

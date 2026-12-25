@@ -1,5 +1,5 @@
 // Issues a short-lived Agora call pass for one visit.
-// Only the visit's patient or doctor gets one, only for a paid video or audio visit,
+// Only the visit's patient or doctor (or the health hub where the patient is checked in) gets one, only for a paid video or audio visit,
 // and only from 10 minutes before the start until 30 minutes after the end.
 // The App Certificate never leaves the server.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
@@ -57,7 +57,12 @@ Deno.serve(async (req) => {
   }
   if (!visit) return reply(404, { error: 'Visit not found.' });
 
-  const role = visit.patient_id === userId ? 'patient' : visit.doctor_id === userId ? 'doctor' : null;
+  let role: 'patient' | 'doctor' | null = visit.patient_id === userId ? 'patient' : visit.doctor_id === userId ? 'doctor' : null;
+  if (!role) {
+    // A health hub tablet joins on the patient's side, only while that patient is checked in there.
+    const { data: hubOk } = await supabase.rpc('hub_can_call', { p_appointment: visit.id });
+    if (hubOk === true) role = 'patient';
+  }
   if (!role) return reply(404, { error: 'Visit not found.' });
   if (visit.mode !== 'video' && visit.mode !== 'audio') return reply(400, { error: 'This is a clinic visit, not a call.' });
   if (visit.status !== 'confirmed' && visit.status !== 'in_progress') {

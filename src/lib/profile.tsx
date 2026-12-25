@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { useAuth } from './auth';
 import { supabase } from './supabase';
 
-export type Role = 'patient' | 'doctor' | 'admin' | 'partner';
+export type Role = 'patient' | 'doctor' | 'admin' | 'partner' | 'kiosk';
 export type Profile = { id: string; role: Role; full_name: string; consent_at: string | null };
 
 type ProfileState = { profile: Profile | null; loading: boolean; reload: () => Promise<void> };

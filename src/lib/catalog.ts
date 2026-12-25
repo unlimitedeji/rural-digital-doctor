@@ -30,6 +30,7 @@ export function providerLabel(type: string | null | undefined): string {
 export const PARTNER_KINDS = [
   { id: 'pharmacy' as const, label: 'Pharmacy or chemist', body: 'PCN' },
   { id: 'lab' as const, label: 'Diagnostic lab', body: 'MLSCN' },
+  { id: 'kiosk' as const, label: 'LanDu health hub', body: 'CAC' },
 ];
 
 export const CONSENT_VERSION = '2026-11-15';

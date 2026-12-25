@@ -21,7 +21,7 @@ type Deletion = { id: string; user_id: string; reason: string | null; created_at
 
 type Application = {
   id: string;
-  kind: 'provider' | 'pharmacy' | 'lab';
+  kind: 'provider' | 'pharmacy' | 'lab' | 'kiosk';
   provider_type: string | null;
   full_name: string;
   organisation_name: string | null;

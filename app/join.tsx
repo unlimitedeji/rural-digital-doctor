@@ -7,7 +7,7 @@ import { LANGUAGES, PARTNER_KINDS, PROVIDER_TYPES, type ProviderType } from '@/l
 import { supabase } from '@/lib/supabase';
 import { colors, radius, fonts } from '@/lib/theme';
 
-type Kind = 'provider' | 'pharmacy' | 'lab';
+type Kind = 'provider' | 'pharmacy' | 'lab' | 'kiosk';
 type Existing = { status: 'pending' | 'approved' | 'rejected'; review_note: string | null; created_at: string };
 
 function toKobo(naira: string): number | null {
@@ -71,7 +71,7 @@ export default function Join() {
     if (!userId) return;
     setError(null);
     if (!fullName.trim() || !licence.trim()) return setError('Enter your full name and licence number.');
-    if (kind !== 'provider' && !organisation.trim()) return setError('Enter the name of your pharmacy or lab.');
+    if (kind !== 'provider' && !organisation.trim()) return setError('Enter the name of your pharmacy, lab or health hub.');
     const fees = { video: toKobo(feeVideo), audio: toKobo(feeAudio), clinic: toKobo(feeClinic) };
     if (kind === 'provider' && (fees.video == null || fees.audio == null || fees.clinic == null)) {
       return setError('Enter your fee for each kind of visit, in naira.');
@@ -158,7 +158,7 @@ export default function Join() {
 
       <Field label="Your full name, as on your licence" value={fullName} onChange={setFullName} />
       {kind !== 'provider' ? (
-        <Field label={kind === 'pharmacy' ? 'Pharmacy name' : 'Lab name'} value={organisation} onChange={setOrganisation} />
+        <Field label={kind === 'pharmacy' ? 'Pharmacy name' : kind === 'kiosk' ? 'Health hub name' : 'Lab name'} value={organisation} onChange={setOrganisation} />
       ) : (
         <Field label="Specialty (optional)" value={specialty} onChange={setSpecialty} placeholder="For example General practice" />
       )}
