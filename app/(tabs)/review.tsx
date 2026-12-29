@@ -6,6 +6,7 @@ import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { PARTNER_KINDS, providerLabel } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
+import { sqlNullable } from '@/lib/db';
 import { colors, naira, radius, fonts } from '@/lib/theme';
 
 type IdentityCheck = {
@@ -95,7 +96,7 @@ export default function Review() {
     const { error: err } = await supabase.rpc('review_application', {
       p_application: id,
       p_approve: approve,
-      p_note: notes[id]?.trim() || null,
+      p_note: sqlNullable(notes[id]?.trim() || null),
     });
     setBusyId(null);
     if (err) setError('Could not save the decision. Check your network and try again.');
@@ -114,7 +115,7 @@ export default function Review() {
     const { error: err } = await supabase.rpc('review_identity', {
       p_id: id,
       p_approve: approve,
-      p_note: notes[id]?.trim() || null,
+      p_note: sqlNullable(notes[id]?.trim() || null),
     });
     setBusyId(null);
     if (err) setError('Could not save the decision. Check your network and try again.');
@@ -137,7 +138,7 @@ export default function Review() {
         }
       }
     }
-    const { error: err } = await supabase.rpc('review_deletion', { p_id: d.id, p_approve: approve, p_note: notes[d.id]?.trim() || null });
+    const { error: err } = await supabase.rpc('review_deletion', { p_id: d.id, p_approve: approve, p_note: sqlNullable(notes[d.id]?.trim() || null) });
     setBusyId(null);
     if (err) setError('Could not save the decision. Check your network and try again.');
     else setReloads((n) => n + 1);

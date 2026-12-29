@@ -37,8 +37,8 @@ export default function HubVitals() {
       p_session: patient!.session_id,
       p_kind: kind,
       p_value_1: n1,
-      p_value_2: isBp ? n2 : null,
-      p_note: note || null,
+      p_value_2: isBp ? n2 : undefined,
+      p_note: note || undefined,
     });
     setBusy(false);
     if (err) return setError(safeMessage(err, 'Could not save. Check the network and try again.'));

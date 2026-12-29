@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, day, naira, errorText } from '../supabase';
-import { Badge, Notice, Page, State, Tabs, ask, useAction } from '../ui';
+import { Badge, Notice, Page, State, Tabs, ask, useAction, type DbFunction } from '../ui';
 
 type App = {
   id: string; kind: string; provider_type: string | null; full_name: string; organisation_name: string | null; specialty: string | null;
@@ -41,7 +41,7 @@ export function Approvals() {
     if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
   }
 
-  const decide = (fn: string, idArg: string, id: string, approve: boolean, what: string) => {
+  const decide = (fn: DbFunction, idArg: string, id: string, approve: boolean, what: string) => {
     const reason = approve ? ask(`Note for the approval of this ${what} (optional):`, false) ?? '' : ask(`Why is this ${what} declined? The person will see this.`);
     if (reason === null) return;
     run(fn, { [idArg]: id, p_approve: approve, p_note: reason || null }, approve ? 'Approved.' : 'Declined.', load);

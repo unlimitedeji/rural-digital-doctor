@@ -31,7 +31,7 @@ export default function HubCheckIn() {
     const { data, error: err } = await supabase.rpc('kiosk_checkin', {
       p_method: method,
       p_code: method === 'app_code' ? code : pin,
-      p_card: method === 'card_pin' ? card : null,
+      p_card: method === 'card_pin' ? card : undefined,
     });
     setBusy(false);
     setPin('');

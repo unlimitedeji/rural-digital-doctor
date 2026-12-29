@@ -1,8 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '../../src/types/database';
 
 // Public values: the publishable key is designed to be shipped to browsers. Every admin
 // action is checked again in the database (admin role + two-step sign-in).
-export const supabase = createClient(
+// Same generated database types as the phone app (../../src/types/database.ts).
+export const supabase = createClient<Database>(
   import.meta.env.VITE_SUPABASE_URL ?? 'https://nspcfsujugrfagievcos.supabase.co',
   import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_bnMzjZ_CBHD5biOsdP6GXg_JLTcXh8q',
   {

@@ -62,7 +62,7 @@ export default function HubConsult() {
       p_session: patient!.session_id,
       p_appointment: booked.id,
       p_method: method,
-      p_sponsor: method === 'sponsored' ? sponsor : null,
+      p_sponsor: method === 'sponsored' ? sponsor : undefined,
     });
     setBusy(false);
     if (err) return setError(safeMessage(err, 'Could not record the payment. Try again.'));

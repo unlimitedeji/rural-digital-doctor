@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase, errorText } from './supabase';
+import type { Database } from '../../src/types/database';
+
+/** Any LanDu database function. A misspelt name fails the build. */
+export type DbFunction = keyof Database['public']['Functions'];
 
 /** Calls a database function and keeps its result, loading state and error. */
-export function useRpc<T>(fn: string, args: Record<string, unknown> = {}, deps: unknown[] = []) {
+export function useRpc<T>(fn: DbFunction, args: Record<string, unknown> = {}, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     setLoading(true);
-    const { data: d, error: e } = await supabase.rpc(fn, args);
+    const { data: d, error: e } = await supabase.rpc(fn, args as never);
     setLoading(false);
     if (e) {
       setError(errorText(e, 'Could not load. Check your connection and try again.'));
@@ -28,10 +32,10 @@ export function useRpc<T>(fn: string, args: Record<string, unknown> = {}, deps: 
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  async function run(fn: string, args: Record<string, unknown>, okText: string, after?: () => void) {
+  async function run(fn: DbFunction, args: Record<string, unknown>, okText: string, after?: () => void) {
     setBusy(true);
     setNote(null);
-    const { error } = await supabase.rpc(fn, args);
+    const { error } = await supabase.rpc(fn, args as never);
     setBusy(false);
     if (error) setNote({ ok: false, text: errorText(error) });
     else {

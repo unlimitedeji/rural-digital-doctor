@@ -8,6 +8,7 @@ import { Button, Chip, Loading } from '@/components/ui';
 import { finishCheckIn, hubStyles as s, HubPatientBar, NeedsPatient, NeedsTwoStep, useHubPatient } from '@/lib/hub';
 import { safeFileName } from '@/lib/upload';
 import { supabase } from '@/lib/supabase';
+import { sqlNullable } from '@/lib/db';
 import { colors, icon } from '@/lib/theme';
 
 /**
@@ -46,14 +47,14 @@ export default function HubResults() {
     if (!file) return;
     setBusy(true);
     try {
-      const made = await supabase.rpc('hub_add_result', { p_session: patient!.session_id, p_lab_order: order, p_title: title || chosen?.test || null });
+      const made = await supabase.rpc('hub_add_result', { p_session: patient!.session_id, p_lab_order: sqlNullable(order), p_title: sqlNullable(title || chosen?.test || null) });
       const row = (made.data as { record_id: string; patient_id: string }[] | null)?.[0];
       if (made.error || !row) throw made.error;
       const path = `${row.patient_id}/${row.record_id}/${safeFileName(file.name)}`;
       const body = await (await fetch(file.uri)).arrayBuffer();
       const up = await supabase.storage.from('records').upload(path, body, { contentType: file.mimeType });
       if (up.error) throw up.error;
-      const fin = await supabase.rpc('hub_attach_result', { p_session: patient!.session_id, p_record: row.record_id, p_lab_order: order, p_paths: [path] });
+      const fin = await supabase.rpc('hub_attach_result', { p_session: patient!.session_id, p_record: row.record_id, p_lab_order: sqlNullable(order), p_paths: [path] });
       if (fin.error) throw fin.error;
       setDone((d) => [title || chosen?.test || 'Test result', ...d]);
       setTitle('');

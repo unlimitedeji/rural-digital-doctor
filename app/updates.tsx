@@ -156,7 +156,7 @@ export default function Updates() {
 
   const markAll = async () => {
     setItems((list) => list?.map((x) => ({ ...x, read_at: x.read_at ?? new Date().toISOString() })) ?? null);
-    await supabase.rpc('mark_notifications_read', { p_id: null });
+    await supabase.rpc('mark_notifications_read', {});
     Notifications.setBadgeCountAsync(0).catch(() => false);
   };
 
