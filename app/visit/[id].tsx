@@ -5,6 +5,7 @@ import { Tap } from '@/components/Tap';
 import { Avatar, Button, Card, Loading, Message } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { colors, formatWhen, modeLabels, naira, radius, type VisitMode, fonts } from '@/lib/theme';
+import { RateVisit } from '@/components/visit/RateVisit';
 
 type PartnerRef = { id: string; name: string; town: string | null; address: string | null; phone: string | null };
 type Prescription = {
@@ -212,6 +213,8 @@ export default function VisitDetail() {
           <Picker kind="lab" orderId={l.id} canChange={l.status === 'ordered' || l.status === 'sent'} />
         </Card>
       ))}
+
+      {visit.status === 'completed' ? <RateVisit appointmentId={visit.id} /> : null}
     </ScrollView>
   );
 }

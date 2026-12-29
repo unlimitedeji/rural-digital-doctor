@@ -3,7 +3,7 @@ import { useAuth } from './auth';
 import { supabase } from './supabase';
 
 export type Role = 'patient' | 'doctor' | 'admin' | 'partner' | 'kiosk';
-export type Profile = { id: string; role: Role; full_name: string; consent_at: string | null };
+export type Profile = { id: string; role: Role; full_name: string; consent_at: string | null; state: string | null };
 
 type ProfileState = { profile: Profile | null; loading: boolean; reload: () => Promise<void> };
 
@@ -24,7 +24,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
     const { data } = await supabase
       .from('profiles')
-      .select('id, role, full_name, consent_at')
+      .select('id, role, full_name, consent_at, state')
       .eq('id', userId)
       .maybeSingle();
     setProfile((data as Profile | null) ?? null);

@@ -9,6 +9,8 @@ import { callWindow, isCallVisit } from '@/lib/call';
 import { supabase } from '@/lib/supabase';
 import { colors, formatWhen, modeLabels, radius, type VisitMode, fonts } from '@/lib/theme';
 import { formatVital, latestByKind, vitalInfo, type Vital } from '@/lib/vitals';
+import { FollowUpForm } from '@/components/visit/FollowUpForm';
+import { ReportIncident } from '@/components/visit/ReportIncident';
 
 type Visit = {
   id: string;
@@ -393,6 +395,9 @@ export default function DoctorVisit() {
         ) : null}
 
         {notice ? <Text style={[styles.notice, { color: notice.error ? colors.danger : colors.brandDark }]}>{notice.text}</Text> : null}
+
+        <FollowUpForm appointmentId={id} />
+        <ReportIncident appointmentId={id} />
       </ScrollView>
 
       <View style={styles.footer}>

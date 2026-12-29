@@ -18,7 +18,11 @@ type Kind =
   | 'visit_booked'
   | 'visit_confirmed'
   | 'visit_cancelled'
-  | 'application_reviewed';
+  | 'application_reviewed'
+  | 'queue_matched'
+  | 'visit_soon'
+  | 'follow_up_due'
+  | 'complaint_answered';
 
 type Row = { id: string; kind: Kind; ref_table: string; ref_id: string; created_at: string; read_at: string | null };
 
@@ -34,13 +38,17 @@ const ICONS: Record<Kind, keyof typeof Ionicons.glyphMap> = {
   visit_confirmed: 'calendar-outline',
   visit_cancelled: 'close-circle-outline',
   application_reviewed: 'shield-checkmark-outline',
+  queue_matched: 'medkit-outline',
+  visit_soon: 'alarm-outline',
+  follow_up_due: 'repeat-outline',
+  complaint_answered: 'chatbubble-ellipses-outline',
 };
 
 async function describe(rows: Row[], role: string | undefined): Promise<Shown[]> {
   const ids = (table: string) => [...new Set(rows.filter((r) => r.ref_table === table).map((r) => r.ref_id))];
 
   // Each lookup goes through the same privacy rules as the rest of the app: you only see what you may.
-  const [orders, records, visits, apps] = await Promise.all([
+  const [orders, records, visits, apps, follows] = await Promise.all([
     ids('lab_orders').length
       ? supabase.from('lab_orders').select('id, test_name, status').in('id', ids('lab_orders'))
       : Promise.resolve({ data: [] as { id: string; test_name: string; status: string }[] }),
@@ -53,6 +61,9 @@ async function describe(rows: Row[], role: string | undefined): Promise<Shown[]>
     ids('provider_applications').length
       ? supabase.from('provider_applications').select('id, status').in('id', ids('provider_applications'))
       : Promise.resolve({ data: [] as { id: string; status: string }[] }),
+    ids('follow_ups').length
+      ? supabase.from('follow_ups').select('id, due_on, note, doctor_id, doctors(display_name)').in('id', ids('follow_ups'))
+      : Promise.resolve({ data: [] as unknown[] }),
   ]);
 
   const order = new Map((orders.data ?? []).map((o) => [o.id, o]));
@@ -61,6 +72,9 @@ async function describe(rows: Row[], role: string | undefined): Promise<Shown[]>
     ((visits.data ?? []) as { id: string; starts_at: string; doctors: { display_name: string } | null }[]).map((v) => [v.id, v]),
   );
   const app = new Map((apps.data ?? []).map((a) => [a.id, a]));
+  const follow = new Map(
+    ((follows.data ?? []) as { id: string; due_on: string; note: string | null; doctor_id: string; doctors: { display_name: string } | null }[]).map((f) => [f.id, f]),
+  );
   const isDoctor = role === 'doctor';
 
   return rows.map((r) => {
@@ -68,6 +82,7 @@ async function describe(rows: Row[], role: string | undefined): Promise<Shown[]>
     const rec = record.get(r.ref_id);
     const v = visit.get(r.ref_id);
     const a = app.get(r.ref_id);
+    const f = follow.get(r.ref_id);
     const openVisit = () =>
       isDoctor ? router.push(`/doctor/visit/${r.ref_id}`) : router.push(`/visit/${r.ref_id}`);
     switch (r.kind) {
@@ -90,6 +105,24 @@ async function describe(rows: Row[], role: string | undefined): Promise<Shown[]>
         };
       case 'visit_cancelled':
         return { ...r, title: 'A visit was cancelled', detail: v ? formatWhen(v.starts_at) : 'Open to see which one.', go: openVisit };
+      case 'queue_matched':
+        return {
+          ...r,
+          title: 'A doctor will see you now',
+          detail: v ? `${v.doctors?.display_name ?? 'Your doctor'} · pay to join the call` : 'Open to pay and join.',
+          go: () => router.push({ pathname: '/pay/[appointmentId]', params: { appointmentId: r.ref_id } }),
+        };
+      case 'visit_soon':
+        return { ...r, title: 'Your visit starts in about an hour', detail: v ? formatWhen(v.starts_at) : 'Open to see the time.', go: openVisit };
+      case 'follow_up_due':
+        return {
+          ...r,
+          title: `Time for your follow-up${f?.doctors?.display_name ? ` with ${f.doctors.display_name}` : ''}`,
+          detail: f?.note ?? 'Book a visit when you are ready.',
+          go: () => (f ? router.push({ pathname: '/doctors/[id]', params: { id: f.doctor_id } }) : router.push('/')),
+        };
+      case 'complaint_answered':
+        return { ...r, title: 'LanDu answered your message', detail: 'Open Help & support to read it.', go: () => router.push('/support') };
       case 'application_reviewed':
         return {
           ...r,

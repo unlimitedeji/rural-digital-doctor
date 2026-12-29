@@ -30,6 +30,12 @@
           "defaultChannel": "updates"
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "LanDu uses your location only on this phone, to show the health hubs nearest to you. It is never sent to LanDu."
+        }
+      ],
       "./plugins/withSlimAndroid"
     ],
     "android": {

@@ -189,6 +189,40 @@ begin
 end $$;
 reset role;
 
+-- ---------- See a doctor now, follow-ups, reminders ----------
+select set_config('request.jwt.claims', json_build_object('sub', (select id from who where k = 'pat2'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+set local role authenticated;
+do $$ begin
+  perform public.queue_join('video', 'Fever for three days');
+  insert into t values (80, 'queue', 'patient joins the queue', (public.queue_status())->>'status' = 'waiting', null);
+  begin perform public.queue_waiting(); insert into t values (81, 'queue', 'patients cannot see who else is waiting', false, null);
+  exception when others then insert into t values (81, 'queue', 'patients cannot see who else is waiting', true, null); end;
+end $$;
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from who where k = 'doc'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+set local role authenticated;
+do $$ declare w record; aid uuid; begin
+  select * into w from public.queue_waiting() where reason = 'Fever for three days';
+  aid := public.queue_take(w.id);
+  insert into t values (82, 'queue', 'doctor takes the patient: unpaid visit starting now', (select status::text from public.appointments where id = aid) = 'pending_payment', null);
+  perform public.doctor_add_follow_up(aid, current_date + 7, 'Recheck temperature');
+  insert into who values ('queue_appt', aid);
+end $$;
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from who where k = 'pat'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+set local role authenticated;
+do $$ begin
+  begin perform public.queue_status((select id from who where k = 'pat2')); insert into t values (83, 'queue', 'nobody else can read your queue status', false, null);
+  exception when others then insert into t values (83, 'queue', 'nobody else can read your queue status', true, null); end;
+  insert into t values (84, 'follow-ups', 'nobody else sees your follow-ups', (select count(*) from public.my_follow_ups()) = 0, null);
+end $$;
+reset role;
+update public.appointments set status = 'confirmed', starts_at = now() + interval '55 minutes', ends_at = now() + interval '70 minutes' where id = (select id from who where k = 'queue_appt');
+select private.run_reminders();
+select private.run_reminders();
+insert into t select 85, 'reminders', 'visit-soon reminder goes to patient and doctor, once',
+  (select count(*) from public.notifications where kind = 'visit_soon' and ref_id = (select id from who where k = 'queue_appt')) = 2, null;
+
 -- ---------- Platform settings ----------
 do $$ begin
   insert into t values (70, 'platform', 'app users cannot run the hidden registration finisher',

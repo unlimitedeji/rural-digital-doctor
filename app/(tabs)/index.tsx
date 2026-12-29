@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { colors, formatWhen, initials, modeLabels, naira, radius, type VisitMode, fonts, motion } from '@/lib/theme';
+import { FollowUpCards } from '@/components/FollowUpCards';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -147,11 +148,13 @@ export default function Home() {
               ? `${online.length} ${online.length === 1 ? 'doctor is' : 'doctors are'} online now`
               : 'Book a licensed doctor for a time that suits you'}
           </Text>
-          <Tap accessibilityRole="button" onPress={() => router.push('/doctors')} style={styles.heroButton}>
-            <Text style={styles.heroButtonText}>See a doctor</Text>
+          <Tap accessibilityRole="button" onPress={() => router.push('/now')} style={styles.heroButton}>
+            <Text style={styles.heroButtonText}>See a doctor now</Text>
             <Ionicons name="arrow-forward" size={18} color={colors.ink} />
           </Tap>
         </Animated.View>
+
+        <FollowUpCards />
 
         {/* Wallet */}
         <Animated.View entering={rise(2)} style={styles.walletCard}>
@@ -173,6 +176,8 @@ export default function Home() {
           <Tile icon="call" label="Emergency call" danger onPress={() => Linking.openURL(`tel:${EMERGENCY_NUMBER}`)} />
           <Tile icon="cloud-upload" label="Upload test results" onPress={() => router.push('/records')} />
           <Tile icon="pulse" label="Share vitals" onPress={() => router.push('/vitals')} />
+          <Tile icon="storefront" label="Find a health hub" onPress={() => router.push('/hubs')} />
+          <Tile icon="help-buoy" label="Help & support" onPress={() => router.push('/support')} />
         </Animated.View>
 
         {/* Upcoming visit */}

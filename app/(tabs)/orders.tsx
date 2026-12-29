@@ -1,5 +1,3 @@
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
@@ -12,6 +10,7 @@ import { Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { colors, radius, fonts } from '@/lib/theme';
+import { pickFile, putRecordFile } from '@/lib/upload';
 
 type Partner = { id: string; kind: 'pharmacy' | 'lab'; name: string };
 // Partners see only a contact snapshot the patient sent with the order, never the patient's health profile.
@@ -117,21 +116,8 @@ export default function Orders() {
    * and the order turns "Result ready". The lab cannot open the file again afterwards.
    */
   async function uploadResult(order: Lab, source: 'camera' | 'file') {
-    let file: { uri: string; name: string; mimeType: string } | null = null;
-    if (source === 'camera') {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) {
-        setError('Allow camera access to photograph the result.');
-        return;
-      }
-      const shot = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-      const a = shot.canceled ? null : shot.assets[0];
-      if (a) file = { uri: a.uri, name: a.fileName ?? 'result.jpg', mimeType: a.mimeType ?? 'image/jpeg' };
-    } else {
-      const doc = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'application/pdf'], copyToCacheDirectory: true });
-      const a = doc.canceled ? null : doc.assets[0];
-      if (a) file = { uri: a.uri, name: a.name, mimeType: a.mimeType ?? 'application/pdf' };
-    }
+    const file = await pickFile(source);
+    if (file === 'denied') return setError('Allow camera access to photograph the result.');
     if (!file) return;
     setBusyId(order.id);
     setError(null);
@@ -139,10 +125,7 @@ export default function Orders() {
       const made = await supabase.rpc('partner_add_result', { p_lab_order: order.id, p_title: order.test_name });
       const row = (made.data as { record_id: string; patient_id: string }[] | null)?.[0];
       if (made.error || !row) throw made.error;
-      const path = `${row.patient_id}/${row.record_id}/${file.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-60)}`;
-      const body = await (await fetch(file.uri)).arrayBuffer();
-      const up = await supabase.storage.from('records').upload(path, body, { contentType: file.mimeType });
-      if (up.error) throw up.error;
+      const path = await putRecordFile(row.patient_id, row.record_id, file);
       const done = await supabase.rpc('partner_attach_result', { p_record: row.record_id, p_lab_order: order.id, p_paths: [path] });
       if (done.error) throw done.error;
       setReloads((n) => n + 1);

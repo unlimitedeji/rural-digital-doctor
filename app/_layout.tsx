@@ -118,6 +118,9 @@ function Gate() {
       <Stack.Screen name="visit/[id]" options={{ title: 'Visit summary' }} />
       <Stack.Screen name="doctor/visit/[id]" options={{ title: 'Patient visit' }} />
       <Stack.Screen name="checkin-code" options={{ title: 'Check in at a health hub' }} />
+      <Stack.Screen name="now" options={{ title: 'See a doctor now' }} />
+      <Stack.Screen name="hubs" options={{ title: 'Health hubs near you' }} />
+      <Stack.Screen name="support" options={{ title: 'Help & support' }} />
       <Stack.Screen name="hub/checkin" options={{ title: 'Find patient' }} />
       <Stack.Screen name="hub/register" options={{ title: 'Register patient' }} />
       <Stack.Screen name="hub/vitals" options={{ title: 'Record vital signs' }} />

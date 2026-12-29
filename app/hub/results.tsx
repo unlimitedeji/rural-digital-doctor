@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Chip, Loading } from '@/components/ui';
 import { finishCheckIn, hubStyles as s, HubPatientBar, NeedsPatient, NeedsTwoStep, useHubPatient } from '@/lib/hub';
-import { safeFileName } from '@/lib/upload';
+import { pickFile, putRecordFile } from '@/lib/upload';
 import { supabase } from '@/lib/supabase';
 import { sqlNullable } from '@/lib/db';
 import { colors, icon } from '@/lib/theme';
@@ -32,28 +30,15 @@ export default function HubResults() {
 
   async function upload(source: 'camera' | 'file') {
     setError(null);
-    let file: { uri: string; name: string; mimeType: string } | null = null;
-    if (source === 'camera') {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) return setError('Allow camera access to photograph the result.');
-      const shot = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-      const a = shot.canceled ? null : shot.assets[0];
-      if (a) file = { uri: a.uri, name: a.fileName ?? 'result.jpg', mimeType: a.mimeType ?? 'image/jpeg' };
-    } else {
-      const doc = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'application/pdf'], copyToCacheDirectory: true });
-      const a = doc.canceled ? null : doc.assets[0];
-      if (a) file = { uri: a.uri, name: a.name, mimeType: a.mimeType ?? 'application/pdf' };
-    }
+    const file = await pickFile(source);
+    if (file === 'denied') return setError('Allow camera access to photograph the result.');
     if (!file) return;
     setBusy(true);
     try {
       const made = await supabase.rpc('hub_add_result', { p_session: patient!.session_id, p_lab_order: sqlNullable(order), p_title: sqlNullable(title || chosen?.test || null) });
       const row = (made.data as { record_id: string; patient_id: string }[] | null)?.[0];
       if (made.error || !row) throw made.error;
-      const path = `${row.patient_id}/${row.record_id}/${safeFileName(file.name)}`;
-      const body = await (await fetch(file.uri)).arrayBuffer();
-      const up = await supabase.storage.from('records').upload(path, body, { contentType: file.mimeType });
-      if (up.error) throw up.error;
+      const path = await putRecordFile(row.patient_id, row.record_id, file);
       const fin = await supabase.rpc('hub_attach_result', { p_session: patient!.session_id, p_record: row.record_id, p_lab_order: sqlNullable(order), p_paths: [path] });
       if (fin.error) throw fin.error;
       setDone((d) => [title || chosen?.test || 'Test result', ...d]);

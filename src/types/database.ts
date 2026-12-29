@@ -67,6 +67,7 @@ export type Database = {
           mode: Database["public"]["Enums"]["visit_mode"]
           patient_id: string
           reason: string | null
+          reminded_at: string | null
           starts_at: string
           status: Database["public"]["Enums"]["appointment_status"]
         }
@@ -83,6 +84,7 @@ export type Database = {
           mode: Database["public"]["Enums"]["visit_mode"]
           patient_id: string
           reason?: string | null
+          reminded_at?: string | null
           starts_at: string
           status?: Database["public"]["Enums"]["appointment_status"]
         }
@@ -98,6 +100,7 @@ export type Database = {
           mode?: Database["public"]["Enums"]["visit_mode"]
           patient_id?: string
           reason?: string | null
+          reminded_at?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["appointment_status"]
         }
@@ -309,6 +312,75 @@ export type Database = {
           },
         ]
       }
+      consult_queue: {
+        Row: {
+          appointment_id: string | null
+          created_at: string
+          doctor_id: string | null
+          id: string
+          kiosk_id: string | null
+          matched_at: string | null
+          mode: Database["public"]["Enums"]["visit_mode"]
+          patient_id: string
+          reason: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          created_at?: string
+          doctor_id?: string | null
+          id?: string
+          kiosk_id?: string | null
+          matched_at?: string | null
+          mode: Database["public"]["Enums"]["visit_mode"]
+          patient_id: string
+          reason: string
+          status?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          created_at?: string
+          doctor_id?: string | null
+          id?: string
+          kiosk_id?: string | null
+          matched_at?: string | null
+          mode?: Database["public"]["Enums"]["visit_mode"]
+          patient_id?: string
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consult_queue_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consult_queue_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consult_queue_kiosk_id_fkey"
+            columns: ["kiosk_id"]
+            isOneToOne: false
+            referencedRelation: "kiosks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consult_queue_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deletion_requests: {
         Row: {
           created_at: string
@@ -479,6 +551,65 @@ export type Database = {
             foreignKeyName: "doctors_id_fkey"
             columns: ["id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_ups: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          doctor_id: string
+          due_on: string
+          id: string
+          note: string | null
+          notified_at: string | null
+          patient_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          doctor_id: string
+          due_on: string
+          id?: string
+          note?: string | null
+          notified_at?: string | null
+          patient_id: string
+          status?: string
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          doctor_id?: string
+          due_on?: string
+          id?: string
+          note?: string | null
+          notified_at?: string | null
+          patient_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -707,7 +838,10 @@ export type Database = {
           address: string | null
           created_at: string
           id: string
+          lat: number | null
+          lng: number | null
           name: string
+          opening_hours: string | null
           phone: string | null
           state: string | null
           town: string | null
@@ -718,7 +852,10 @@ export type Database = {
           address?: string | null
           created_at?: string
           id?: string
+          lat?: number | null
+          lng?: number | null
           name: string
+          opening_hours?: string | null
           phone?: string | null
           state?: string | null
           town?: string | null
@@ -728,7 +865,10 @@ export type Database = {
           address?: string | null
           created_at?: string
           id?: string
+          lat?: number | null
+          lng?: number | null
           name?: string
+          opening_hours?: string | null
           phone?: string | null
           state?: string | null
           town?: string | null
@@ -2114,6 +2254,17 @@ export type Database = {
         Args: { p_active: boolean; p_hub: string; p_note?: string }
         Returns: undefined
       }
+      admin_set_hub_details: {
+        Args: {
+          p_address: string
+          p_hours: string
+          p_hub: string
+          p_lat: number
+          p_lng: number
+          p_phone: string
+        }
+        Returns: undefined
+      }
       admin_settlement_preview: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -2140,6 +2291,11 @@ export type Database = {
       cancel_appointment: {
         Args: { p_appointment: string }
         Returns: undefined
+      }
+      dismiss_follow_up: { Args: { p_id: string }; Returns: undefined }
+      doctor_add_follow_up: {
+        Args: { p_appointment: string; p_due_on: string; p_note?: string }
+        Returns: string
       }
       doctor_update_visit: {
         Args: {
@@ -2189,6 +2345,14 @@ export type Database = {
           p_town: string
         }
         Returns: Json
+      }
+      hub_queue_join: {
+        Args: {
+          p_mode: Database["public"]["Enums"]["visit_mode"]
+          p_reason: string
+          p_session: string
+        }
+        Returns: string
       }
       hub_receipts_today: {
         Args: Record<PropertyKey, never>
@@ -2263,6 +2427,18 @@ export type Database = {
           expires_at: string
         }[]
       }
+      my_follow_ups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          doctor: string
+          doctor_id: string
+          due_on: string
+          id: string
+          note: string
+          status: string
+          visit_at: string
+        }[]
+      }
       my_invite: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2299,7 +2475,44 @@ export type Database = {
         Returns: undefined
       }
       pay_with_wallet: { Args: { p_appointment: string }; Returns: string }
+      public_health_hubs: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string
+          id: string
+          lat: number
+          lng: number
+          name: string
+          opening_hours: string
+          phone: string
+          state: string
+          town: string
+        }[]
+      }
       push_hook_secret_ok: { Args: { p_secret: string }; Returns: boolean }
+      queue_cancel: { Args: Record<PropertyKey, never>; Returns: undefined }
+      queue_join: {
+        Args: {
+          p_mode: Database["public"]["Enums"]["visit_mode"]
+          p_reason: string
+        }
+        Returns: string
+      }
+      queue_status: { Args: { p_patient?: string }; Returns: Json }
+      queue_take: { Args: { p_id: string }; Returns: string }
+      queue_waiting: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          age: number
+          at_hub: string
+          first_name: string
+          id: string
+          mode: string
+          reason: string
+          sex: string
+          waited_minutes: number
+        }[]
+      }
       record_consent: { Args: { p_version: string }; Returns: undefined }
       register_push_device: {
         Args: { p_platform: string; p_token: string }

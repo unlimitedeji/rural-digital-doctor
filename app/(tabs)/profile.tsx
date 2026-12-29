@@ -101,6 +101,8 @@ export default function Profile() {
 
         <View style={styles.list}>
           <Row icon="storefront" label="Check in at a health hub" onPress={() => router.push('/checkin-code')} />
+          <Row icon="map" label="Find a health hub" onPress={() => router.push('/hubs')} />
+          <Row icon="help-buoy" label="Help & support" onPress={() => router.push('/support')} />
           <Row icon="pulse" label="Vitals" onPress={() => router.push('/vitals')} />
           <Row icon="document-text" label="Test results and scans" onPress={() => router.push('/records')} />
           <Row icon="shield-checkmark" label="Two-step sign-in" onPress={() => router.push('/two-step')} />

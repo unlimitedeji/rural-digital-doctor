@@ -9,6 +9,7 @@ import { Button, Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { colors, radius, fonts } from '@/lib/theme';
+import { putRecordFile } from '@/lib/upload';
 
 type Kind = 'lab' | 'xray' | 'ultrasound' | 'ct' | 'other';
 type RecordRow = {
@@ -32,9 +33,6 @@ const KINDS: { id: Kind; label: string }[] = [
   { id: 'other', label: 'Other' },
 ];
 
-function safeName(name: string): string {
-  return name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-60);
-}
 
 export default function Records() {
   const { session } = useAuth();
@@ -104,12 +102,12 @@ export default function Records() {
         .single();
       if (created.error) throw created.error;
       const recordId = created.data.id as string;
-      const path = `${userId}/${recordId}/${safeName(file.name)}`;
-      const body = await (await fetch(file.uri)).arrayBuffer();
-      const stored = await supabase.storage.from('records').upload(path, body, { contentType: file.mimeType });
-      if (stored.error) {
+      let path: string;
+      try {
+        path = await putRecordFile(userId, recordId, file);
+      } catch (e) {
         await supabase.from('records').delete().eq('id', recordId);
-        throw stored.error;
+        throw e;
       }
       const saved = await supabase.from('records').update({ storage_paths: [path] }).eq('id', recordId);
       if (saved.error) throw saved.error;

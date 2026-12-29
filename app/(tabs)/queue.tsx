@@ -10,6 +10,7 @@ import { Avatar, Button, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { colors, formatWhen, modeLabels, radius, type VisitMode, fonts } from '@/lib/theme';
+import { QueueWaiting } from '@/components/QueueWaiting';
 
 type QueueItem = {
   id: string;
@@ -149,6 +150,7 @@ export default function Queue() {
                 thumbColor={colors.onBrand}
               />
             </View>
+            <QueueWaiting accepting={accepting} />
             <Text style={styles.section}>Booked visits</Text>
           </View>
         }
