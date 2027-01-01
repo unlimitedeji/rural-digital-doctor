@@ -223,6 +223,39 @@ select private.run_reminders();
 insert into t select 85, 'reminders', 'visit-soon reminder goes to patient and doctor, once',
   (select count(*) from public.notifications where kind = 'visit_soon' and ref_id = (select id from who where k = 'queue_appt')) = 2, null;
 
+-- ---------- Audit round 4: hub money, lab files, readings ----------
+do $$ declare a2 uuid; begin
+  insert into public.appointments (patient_id, doctor_id, mode, starts_at) values ((select id from who where k = 'pat'), (select id from who where k = 'doc'), 'video', now() + interval '3 days') returning id into a2;
+  update public.appointments set status = 'confirmed' where id = a2;
+  insert into public.payments (appointment_id, patient_id, amount_kobo, method, status) values (a2, (select id from who where k = 'pat'), 1000000, 'agent', 'held');
+  insert into who values ('hub_paid', a2);
+end $$;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from who where k = 'pat'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+set local role authenticated;
+do $$ begin
+  begin perform public.cancel_appointment((select id from who where k = 'hub_paid'));
+    insert into t values (86, 'money', 'a visit paid in cash at a hub cannot be turned into wallet money', false, null);
+  exception when others then insert into t values (86, 'money', 'a visit paid in cash at a hub cannot be turned into wallet money', true, null); end;
+  begin insert into public.vitals (patient_id, kind, value_1, recorded_by) values (auth.uid(), 'weight', 70, (select id from who where k = 'op'));
+    insert into t values (87, 'records', 'a patient cannot make a reading look measured by someone else', false, null);
+  exception when others then insert into t values (87, 'records', 'a patient cannot make a reading look measured by someone else', true, null); end;
+end $$;
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from who where k = 'lab'), 'role', 'authenticated', 'aal', 'aal1')::text, true);
+set local role authenticated;
+do $$ declare r record; begin
+  select * into r from public.partner_add_result((select id from who where k = 'order'), 'FBC');
+  begin perform public.partner_attach_result(r.record_id, (select id from who where k = 'order'),
+          array[(select id from who where k = 'pat')::text || '/' || (select id from who where k = 'record')::text || '/private.pdf']);
+    insert into t values (88, 'lab', 'a lab cannot attach a patient''s other files to a result', false, null);
+  exception when others then insert into t values (88, 'lab', 'a lab cannot attach a patient''s other files to a result', true, null); end;
+  perform public.partner_attach_result(r.record_id, (select id from who where k = 'order'),
+          array[r.patient_id::text || '/' || r.record_id::text || '/result.pdf']);
+  insert into t values (89, 'lab', 'a lab can still attach its own result file, and it reaches the doctor',
+    exists (select 1 from public.lab_orders o where o.id = (select id from who where k = 'order') and o.status = 'result_ready'), null);
+end $$;
+reset role;
+
 -- ---------- Platform settings ----------
 do $$ begin
   insert into t values (70, 'platform', 'app users cannot run the hidden registration finisher',

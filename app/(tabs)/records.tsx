@@ -1,15 +1,13 @@
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { colors, radius, fonts } from '@/lib/theme';
-import { putRecordFile } from '@/lib/upload';
+import { pickFile, putRecordFile } from '@/lib/upload';
 
 type Kind = 'lab' | 'xray' | 'ultrasound' | 'ct' | 'other';
 type RecordRow = {
@@ -17,13 +15,13 @@ type RecordRow = {
   kind: Kind;
   title: string;
   created_at: string;
+  storage_paths: string[] | null;
   record_shares: { doctor_id: string }[];
   record_findings: { finding: string }[];
 };
 type DoctorOption = { id: string; display_name: string };
 /** A test a doctor ordered: a result attached to it goes straight to that doctor. */
 type LabOrder = { id: string; test_name: string; status: string; created_at: string };
-type Picked = { uri: string; name: string; mimeType: string };
 
 const KINDS: { id: Kind; label: string }[] = [
   { id: 'lab', label: 'Lab test' },
@@ -56,7 +54,7 @@ export default function Records() {
         const [recs, visits, labOrders] = await Promise.all([
           supabase
             .from('records')
-            .select('id, kind, title, created_at, record_shares(doctor_id), record_findings(finding)')
+            .select('id, kind, title, created_at, storage_paths, record_shares(doctor_id), record_findings(finding)')
             .eq('patient_id', userId)
             .order('created_at', { ascending: false }),
           // A result can be shared with any doctor the patient has a visit with.
@@ -70,6 +68,7 @@ export default function Records() {
             .limit(12),
         ]);
         if (!active) return;
+        if (recs.error) setNotice('Could not load your results. Check your network and pull down to try again.');
         setRecords((recs.data as unknown as RecordRow[] | null) ?? []);
         setOrders((labOrders.data as LabOrder[] | null) ?? []);
         const seen = new Map<string, DoctorOption>();
@@ -84,7 +83,7 @@ export default function Records() {
     }, [userId, reloads]),
   );
 
-  async function upload(file: Picked) {
+  async function upload(file: { uri: string; name: string; mimeType: string }) {
     if (!userId) return;
     setBusy(true);
     setNotice(null);
@@ -122,21 +121,17 @@ export default function Records() {
     setBusy(false);
   }
 
-  async function takePhoto() {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setNotice('Allow camera access to take a photo of your result.');
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-    const asset = result.canceled ? null : result.assets[0];
-    if (asset) await upload({ uri: asset.uri, name: asset.fileName ?? 'photo.jpg', mimeType: asset.mimeType ?? 'image/jpeg' });
+  async function pickAndUpload(source: 'camera' | 'file') {
+    const file = await pickFile(source);
+    if (file === 'denied') return setNotice('Allow camera access to take a photo of your result.');
+    if (file) await upload(file);
   }
 
-  async function chooseFile() {
-    const result = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'application/pdf'], copyToCacheDirectory: true });
-    const asset = result.canceled ? null : result.assets[0];
-    if (asset) await upload({ uri: asset.uri, name: asset.name, mimeType: asset.mimeType ?? 'application/octet-stream' });
+  /** Opens the file with a link that works for 2 minutes only, so it can't be passed around. */
+  async function openFile(path: string) {
+    const { data, error } = await supabase.storage.from('records').createSignedUrl(path, 120);
+    if (error || !data?.signedUrl) return setNotice('Could not open the file. Check your network and try again.');
+    Linking.openURL(data.signedUrl).catch(() => setNotice('No app on this phone can open this file.'));
   }
 
   async function share(recordId: string, doctorId: string) {
@@ -191,8 +186,8 @@ export default function Records() {
                 ))}
               </View>
               <View style={styles.buttons}>
-                <Button label="Snap a photo" onPress={takePhoto} busy={busy} style={{ flex: 1 }} />
-                <Button label="Choose file" variant="outline" onPress={chooseFile} disabled={busy} style={{ flex: 1 }} />
+                <Button label="Snap a photo" onPress={() => pickAndUpload('camera')} busy={busy} style={{ flex: 1 }} />
+                <Button label="Choose file" variant="outline" onPress={() => pickAndUpload('file')} disabled={busy} style={{ flex: 1 }} />
               </View>
               {notice ? <Text style={styles.notice}>{notice}</Text> : null}
             </View>
@@ -213,6 +208,9 @@ export default function Records() {
                 Doctor: {f.finding}
               </Text>
             ))}
+            {item.storage_paths?.length ? (
+              <Button label="Open file" variant="outline" onPress={() => openFile(item.storage_paths![0])} />
+            ) : null}
             {sharingId === item.id ? (
               doctors.length === 0 ? (
                 <Text style={styles.meta}>Book a visit first, then you can share this with that doctor.</Text>

@@ -27,12 +27,19 @@ const NAV: { group: string; items: { id: PageId; label: string }[] }[] = [
   { group: 'Oversight', items: [{ id: 'log', label: 'Security & access log' }, { id: 'reports', label: 'Reports' }] },
 ];
 
+const PAGE_IDS = NAV.flatMap((g) => g.items.map((i) => i.id));
+/** The page named in the address bar, or Overview if the address names no page (an old or mistyped link). */
+function pageFromHash(): PageId {
+  const id = location.hash.slice(1) as PageId;
+  return PAGE_IDS.includes(id) ? id : 'overview';
+}
+
 type Gate = 'loading' | 'signed-out' | 'needs-code' | 'no-factor' | 'not-admin' | 'ok';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [gate, setGate] = useState<Gate>('loading');
-  const [page, setPage] = useState<PageId>(() => (location.hash.slice(1) as PageId) || 'overview');
+  const [page, setPage] = useState<PageId>(pageFromHash);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -54,7 +61,7 @@ export default function App() {
   }, [session]);
 
   useEffect(() => {
-    const onHash = () => setPage((location.hash.slice(1) as PageId) || 'overview');
+    const onHash = () => setPage(pageFromHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);

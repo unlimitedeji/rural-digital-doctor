@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Tap } from '@/components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Chip, Loading, Message } from '@/components/ui';
@@ -416,9 +416,14 @@ export default function DoctorVisit() {
             {viewer?.url && isImage ? (
               <Image source={{ uri: viewer.url }} style={styles.viewerImage} resizeMode="contain" accessibilityLabel={viewer.record.title} />
             ) : (
-              <Text style={styles.viewerNote}>
-                {viewer?.url ? 'This file is a PDF. Viewing PDFs in the app is coming soon.' : 'Loading…'}
-              </Text>
+              viewer?.url ? (
+                <View style={{ gap: 12, alignItems: 'center' }}>
+                  <Text style={styles.viewerNote}>This file is a PDF. It opens in your phone's PDF viewer.</Text>
+                  <Button label="Open PDF" onPress={() => Linking.openURL(viewer.url!).catch(() => undefined)} />
+                </View>
+              ) : (
+                <Text style={styles.viewerNote}>Loading…</Text>
+              )
             )}
           </View>
           <TextInput
